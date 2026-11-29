@@ -18,6 +18,9 @@ Voor organisaties die met EventVOX werken.
   de inhoud. Inloggen, betalen en aanmelden gebeuren bij EventVOX, zoals altijd.
 * **Komende events**, **Pick-Up rondes** en **Vrijwilliger worden**: korte lijsten en oproepen voor een pagina of de
   zijbalk, met een knop naar de webshop, het formulier of de aanmeldpagina.
+* **Aanbod**: wat er nog te koop is, per event de tickets met prijs en *Nog 12* of *Uitverkocht*, en de producten,
+  met een knop **Kopen** per event. Bezoekers hoeven daarvoor niet in te loggen; dat komt pas bij het kopen. Zijn er
+  tickets voor leden, dan staat er dat leden na inloggen meer zien.
 * **Sponsoren**: de logo's van je sponsoren van dit jaar, per pakket (Platinum, Goud, Zilver, Brons), met een link naar
   hun site. Een sponsor die je in EventVOX toevoegt of op actief zet, staat er binnen vijf minuten bij.
 
@@ -26,6 +29,8 @@ Alles kan als blok (zoek op "EventVOX"), als shortcode en als widget.
 Shortcodes:
 
 * `[eventvox_webshop]`, `[eventvox_vrijwilligers]`, `[eventvox_pickup]` (met `hoogte="900"` voor de starthoogte)
+* `[eventvox_aanbod]`, met `event="<ID van het event>"` (alleen dat event, bijvoorbeeld op de pagina van dat evenement),
+  `producten="nee"` (zonder producten), `aantal="5"` (events) en `knop="Kaarten kopen"`
 * `[eventvox_events aantal="5" knop="Naar de webshop"]`
 * `[eventvox_pickup_rondes aantal="5" knop="Aanmelden"]`
 * `[eventvox_vrijwilliger_worden tekst="..." knop="Word vrijwilliger"]`
@@ -55,6 +60,9 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Nieuw: Aanbod, als blok, shortcode `[eventvox_aanbod]` en widget. Wat er nog te koop is, met prijs en
+  beschikbaarheid, voor bezoekers zonder account. Werkt met EventVOX vanaf eind november 2026.
+* Komende events: bij elk event *vanaf € 3,50* (de laagste prijs van wat nog te koop is) of *Uitverkocht*.
 * Nieuw: Sponsoren, als blok, shortcode `[eventvox_sponsoren]` en widget. Een pagina met de logo's van je sponsoren
   van dit jaar, per pakket, die zichzelf bijhoudt vanuit EventVOX.
 * EventVOX staat nu op eventvox.nl. De adressen worden bij deze update vanzelf overgezet; een zelf ingevuld adres

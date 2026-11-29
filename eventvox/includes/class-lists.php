@@ -2,7 +2,14 @@
 /**
  * The small blocks of EventVOX information for a page or a sidebar, drawn on this server from the public API:
  *
- * [eventvox_events aantal="5" knop="Bekijk alle events"]  coming events on sale, each linking to the shop
+ * [eventvox_events aantal="5" knop="Bekijk alle events"]  coming events on sale, each linking to the shop, with "vanaf € 3,50"
+ *                                                         or Uitverkocht from the offer
+ * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen"]
+ *                                                         what is on sale (EventVOX's page Aanbod): per event the ticket
+ *                                                         types anyone may buy with price and Nog 12 / Uitverkocht, a
+ *                                                         Kopen button per event, and the products; event="<uuid>" for
+ *                                                         one event; "Leden zien na inloggen nog meer tickets" when there
+ *                                                         are types for members
  * [eventvox_pickup_rondes aantal="5"]                     Pick-Up rounds with places left, with a sign-up button (to the
  *                                                         page with [eventvox_pickup], else EventVOX's own form page)
  * [eventvox_vrijwilliger_worden tekst="..."]              the organisation's text for new volunteers, with a button
@@ -29,6 +36,10 @@ class EventVOX_Lists
         add_shortcode('eventvox_events', function ($atts) {
             $atts = shortcode_atts(['aantal' => 5, 'knop' => ''], $atts, 'eventvox_events');
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop']]);
+        });
+        add_shortcode('eventvox_aanbod', function ($atts) {
+            $atts = shortcode_atts(['event' => '', 'producten' => 'ja', 'aantal' => 5, 'knop' => ''], $atts, 'eventvox_aanbod');
+            return self::offer(['event' => $atts['event'], 'products' => $atts['producten'], 'limit' => $atts['aantal'], 'button' => $atts['knop']]);
         });
         add_shortcode('eventvox_pickup_rondes', function ($atts) {
             $atts = shortcode_atts(['aantal' => 5, 'knop' => ''], $atts, 'eventvox_pickup_rondes');
@@ -113,6 +124,7 @@ class EventVOX_Lists
         }
         $events = $answer['data'] ?? [];
         $page = EventVOX_Settings::page_link('shop_page');
+        $prices = self::prices($tenant);
         if (!$events) {
             return self::wrap('events', '<p class="eventvox-empty">' . esc_html__('Er staan op dit moment geen events in de verkoop.', 'eventvox') . '</p>');
         }
@@ -130,11 +142,137 @@ class EventVOX_Lists
                 . '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
                 . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
                 . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
+                . ($prices[$uuid] ?? '')
                 . '</div></li>';
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
         return self::wrap('events', '<ul class="eventvox-list">' . $items . '</ul>'
             . self::button($page ?: EventVOX_Settings::app_link('shop/', ['t' => $tenant]), $label));
+    }
+
+    /** "€ 3,50", or Gratis */
+    private static function price($cents)
+    {
+        $cents = (int) $cents;
+        return $cents > 0 ? '€ ' . number_format_i18n($cents / 100, 2) : __('Gratis', 'eventvox');
+    }
+
+    /** Uitverkocht, Niet te koop, or "Nog 12" when 20 or fewer are left; '' otherwise */
+    private static function left(array $item)
+    {
+        if (empty($item['can_buy'])) {
+            $text = ($item['reason'] ?? '') === 'sold_out' ? __('Uitverkocht', 'eventvox') : __('Niet te koop', 'eventvox');
+            return '<span class="eventvox-meta eventvox-soldout">' . esc_html($text) . '</span>';
+        }
+        if (isset($item['available']) && $item['available'] !== null && (int) $item['available'] <= 20) {
+            /* translators: %d: number left */
+            return '<span class="eventvox-meta eventvox-left">' . esc_html(sprintf(__('Nog %d', 'eventvox'), (int) $item['available'])) . '</span>';
+        }
+        return '';
+    }
+
+    /** Ticket types or products as a list: name, a line of text, what is left, and the price on the right */
+    private static function offer_list(array $items)
+    {
+        $out = '';
+        foreach ($items as $item) {
+            $out .= '<li class="eventvox-item eventvox-offer-item"><div class="eventvox-text">'
+                . '<span class="eventvox-title">' . esc_html($item['name'] ?? '') . '</span>'
+                . (!empty($item['description']) ? '<span class="eventvox-meta">' . esc_html(wp_trim_words($item['description'], 20)) . '</span>' : '')
+                . self::left($item)
+                . '</div><span class="eventvox-price">' . esc_html(self::price($item['price_cents'] ?? 0)) . '</span></li>';
+        }
+        return '<ul class="eventvox-list eventvox-offer-list">' . $out . '</ul>';
+    }
+
+    /**
+     * Per event of the offer a line "vanaf € 3,50" (the lowest price of what can still be bought), or Uitverkocht
+     * when everything anyone may buy is sold out; nothing when EventVOX does not answer (an older EventVOX) or the
+     * event has only tickets for members
+     * @return array event uuid => HTML
+     */
+    private static function prices($tenant)
+    {
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/offer', 60);
+        if (is_wp_error($answer)) {
+            return [];
+        }
+        $out = [];
+        foreach ($answer['events'] ?? [] as $event) {
+            $types = $event['ticket_types'] ?? [];
+            $buyable = array_filter($types, function ($t) { return !empty($t['can_buy']); });
+            if ($buyable) {
+                $paid = array_filter(array_map(function ($t) { return (int) ($t['price_cents'] ?? 0); }, $buyable));
+                $free = count($paid) < count($buyable);
+                if (!$paid) {
+                    $text = __('Gratis', 'eventvox');
+                } elseif ($free) {
+                    /* translators: %s: lowest price, e.g. € 3,50 */
+                    $text = sprintf(__('gratis, of vanaf %s', 'eventvox'), self::price(min($paid)));
+                } else {
+                    /* translators: %s: lowest price, e.g. € 3,50 */
+                    $text = sprintf(__('vanaf %s', 'eventvox'), self::price(min($paid)));
+                }
+                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-from">' . esc_html($text) . '</span>';
+            } elseif ($types && array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'sold_out'; })) {
+                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-soldout">' . esc_html__('Uitverkocht', 'eventvox') . '</span>';
+            }
+        }
+        return $out;
+    }
+
+    /** What is on sale for visitors without an account (GET /public/shop/{tenant}/offer) */
+    public static function offer(array $args = [])
+    {
+        $tenant = EventVOX_Settings::tenant();
+        if ($tenant === '') {
+            return EventVOX_Embeds::setup_hint();
+        }
+        // What is left changes with every order: a short cache
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/offer', 60);
+        if (is_wp_error($answer)) {
+            return self::problem($answer);
+        }
+        $only = strtolower(trim((string) ($args['event'] ?? '')));
+        $events = array_values(array_filter($answer['events'] ?? [], function ($e) use ($only) {
+            return $only === '' || strtolower((string) ($e['event_uuid'] ?? '')) === $only;
+        }));
+        $events = array_slice($events, 0, $only === '' ? self::limit($args['limit'] ?? 5) : 1);
+        $with_products = $only === '' && !in_array(strtolower((string) ($args['products'] ?? 'ja')), ['nee', 'no', '0', 'false', ''], true);
+        $products = $with_products ? ($answer['products'] ?? []) : [];
+        if (!$events && !$products) {
+            return self::wrap('offer', '<p class="eventvox-empty">' . esc_html__('Er is op dit moment niets te koop.', 'eventvox') . '</p>');
+        }
+        $page = EventVOX_Settings::page_link('shop_page');
+        $label = trim((string) ($args['button'] ?? '')) ?: __('Kopen', 'eventvox');
+        $content = '';
+        foreach ($events as $event) {
+            $uuid = (string) ($event['event_uuid'] ?? '');
+            $types = $event['ticket_types'] ?? [];
+            $start = $event['startdatetime'] ?? null;
+            $meta = array_filter([$start ? self::when($start, $event['enddatetime'] ?? null) : '', (string) ($event['location'] ?? '')]);
+            $link = $page ? add_query_arg('evx_event', rawurlencode($uuid), $page)
+                : EventVOX_Settings::app_link('shop/buy', ['t' => $tenant, 'event' => $uuid]);
+            $buyable = array_filter($types, function ($t) { return !empty($t['can_buy']); });
+            $content .= '<div class="eventvox-offer-event">'
+                . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>'
+                . ($meta ? '<span class="eventvox-meta">' . esc_html(implode(' · ', $meta)) . '</span>' : '') . '</p>'
+                . self::offer_list($types)
+                . ($buyable ? self::button($link, $label) : '')
+                . '</div>';
+        }
+        if ($products) {
+            $buyable = array_filter($products, function ($p) { return !empty($p['can_buy']); });
+            $content .= '<div class="eventvox-offer-event eventvox-offer-products">'
+                . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html__('Producten', 'eventvox') . '</span></p>'
+                . self::offer_list($products)
+                . ($buyable ? self::button($page ?: EventVOX_Settings::app_link('shop/buy', ['t' => $tenant]), $label) : '')
+                . '</div>';
+        }
+        if (!empty($answer['members_only'])) {
+            $content .= '<p class="eventvox-meta eventvox-members">' . esc_html__('Leden zien na inloggen nog meer tickets.', 'eventvox') . '</p>';
+        }
+        return self::wrap('offer', $content);
     }
 
     public static function pickups(array $args = [])

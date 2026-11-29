@@ -22,7 +22,8 @@
 
 ## What It Depends On
 - EventVOX backend (Voxxie/eventvox-backend), without login: `GET /public/shop/{tenant}` (name, `volunteer_signup`,
-  `volunteer_intro`), `GET /public/shop/{tenant}/events`, `GET /public/pickups/{tenant}` (`rounds`),
+  `volunteer_intro`), `GET /public/shop/{tenant}/events`, `GET /public/shop/{tenant}/offer` (the Aanbod list: `events[].ticket_types`,
+  `products`, `members_only`), `GET /public/pickups/{tenant}` (`rounds`),
   `GET /public/sponsors/{tenant}[?year=]` (`name`, `package`, `website`, `logo_url`; `404` with the module off).
 - EventVOX frontend (Voxxie/eventvox-frontend): `shop/?t=`, `shop/volunteer?t=`, `shop/buy?t=&event=`,
   `pickup-embed/?tenant=` (framable, and the Pick-Up rounds' link target without a page of the site). The app sends
