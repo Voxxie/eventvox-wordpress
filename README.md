@@ -46,6 +46,19 @@ WordPress kijkt standaard alleen op wordpress.org. Deze plugin doet het via GitH
 
 ### Een release uitbrengen
 
+Met één knop: **Actions > Release maken > Run workflow** (op `main`). Kies welk deel omhoog gaat (patch, minor of
+major) en eventueel een korte titel en eigen notities. De workflow (`.github/workflows/new-release.yml`):
+
+1. draait eerst de controle (`check.yml`: PHP 7.4 en 8.3, de zip bouwen); is die rood, dan komt er geen release;
+2. kiest het volgende versienummer na de hoogste tag (`v0.4.0` wordt `v0.4.1`, `v0.5.0` of `v1.0.0`);
+3. maakt de release, met als notities de pull requests die sinds de vorige versie gemerged zijn (of je eigen tekst);
+4. maakt meteen `eventvox.zip` en hangt die aan de release (`release.yml`).
+
+Werk eerst `eventvox/readme.txt` bij (Changelog, *Volgende versie*), via een pull request; dat is optioneel, maar
+handig voor de beheerders.
+
+Met de hand kan het ook:
+
 1. Zet je wijzigingen op `main` (via een pull request).
 2. Vul in `eventvox/readme.txt` onder Changelog de nieuwe versie in (optioneel, maar handig).
 3. GitHub > Releases > **Draft a new release** > **Choose a tag** > typ de nieuwe versie, bijvoorbeeld `v0.2.0`

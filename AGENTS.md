@@ -18,7 +18,9 @@
   registers the blocks with `wp.element` calls, the server renders them (`render_callback`).
 - `bin/build-zip.sh <version>` makes `eventvox.zip` with that version written into the header, the constant and
   `readme.txt`. `.github/workflows/release.yml` runs it for a published release and attaches the zip;
-  `check.yml` lints PHP 7.4 and 8.3 and builds a zip on every push.
+  `check.yml` lints PHP 7.4 and 8.3 and builds a zip on every push. `new-release.yml` (*Release maken*, a button in
+  Actions, only on `main`) runs `check.yml`, picks the next version after the highest tag, makes the release with the
+  notes of the merged pull requests and calls `release.yml` (a release made with `GITHUB_TOKEN` does not start it).
 
 ## What It Depends On
 - EventVOX backend (Voxxie/eventvox-backend), without login: `GET /public/shop/{tenant}` (name, `volunteer_signup`,
