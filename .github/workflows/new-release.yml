@@ -1,0 +1,109 @@
+# One button for a new version (Actions > Release maken > Run workflow, on main): first the check (check.yml: PHP 7.4
+# and 8.3, the zip builds; red means no release), then the next version number (v0.4.0 -> v0.4.1, or minor/major), the
+# notes from the pull requests merged since the last version (or your own text), the GitHub release, and at once
+# eventvox.zip on it (release.yml). The sites offer the new version within 6 hours (includes/class-updater.php).
+# A release made by a workflow with GITHUB_TOKEN does not start release.yml by itself, so this calls it.
+name: Release maken
+
+on:
+  workflow_dispatch:
+    inputs:
+      stap:
+        description: Welk deel omhoog (patch 0.4.0 → 0.4.1, minor → 0.5.0, major → 1.0.0)
+        type: choice
+        options: [patch, minor, major]
+        default: minor
+      titel:
+        description: Korte titel (optioneel), bijvoorbeeld "Bron bij de webshop"
+        type: string
+        required: false
+      notities:
+        description: Eigen notities (optioneel; leeg = de gemergde pull requests sinds de vorige versie)
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check.yml
+
+  create:
+    needs: check
+    runs-on: ubuntu-latest
+    # Only from main: a release from another branch would give the sites a version that is not on main
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Volgend versienummer
+        id: version
+        env:
+          STAP: ${{ inputs.stap }}
+        run: |
+          # The highest tag vMAJOR.MINOR.PATCH; none yet: v0.0.0
+          LAST="$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
+          LAST="${LAST:-v0.0.0}"
+          IFS=. read -r MAJOR MINOR PATCH <<< "${LAST#v}"
+          case "$STAP" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            *) PATCH=$((PATCH + 1)) ;;
+          esac
+          TAG="v$MAJOR.$MINOR.$PATCH"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::Tag $TAG bestaat al"; exit 1
+          fi
+          echo "last=$LAST" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Vorige versie $LAST, nieuwe versie $TAG"
+
+      - name: Notities
+        id: notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          LAST: ${{ steps.version.outputs.last }}
+          OWN: ${{ inputs.notities }}
+        run: |
+          if [ -n "$OWN" ]; then
+            NOTES="$OWN"
+          else
+            # What GitHub makes itself: the pull requests merged since the last version
+            ARGS=(-f tag_name="$TAG" -f target_commitish="$GITHUB_SHA")
+            [ "$LAST" != "v0.0.0" ] && ARGS+=(-f previous_tag_name="$LAST")
+            NOTES="$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" "${ARGS[@]}" --jq .body)"
+          fi
+          {
+            echo "notes<<EVX_NOTES_END"
+            echo "$NOTES"
+            echo "EVX_NOTES_END"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Release aanmaken
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          TITEL: ${{ inputs.titel }}
+          NOTES: ${{ steps.notes.outputs.notes }}
+        run: |
+          TITLE="$TAG"
+          [ -n "$TITEL" ] && TITLE="$TAG - $TITEL"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES"
+          echo "Release $TITLE aangemaakt"
+
+  zip:
+    needs: create
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.create.outputs.tag }}

@@ -1,9 +1,11 @@
 # Every push and pull request: the PHP files parse on the oldest and newest PHP the plugin supports, and the zip builds.
+# Also run first by "Release maken" (new-release.yml, workflow_call): red means no release.
 name: Check
 
 on:
   push:
   pull_request:
+  workflow_call:
 
 jobs:
   php:
