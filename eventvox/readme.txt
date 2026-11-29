@@ -34,6 +34,9 @@ Shortcodes:
 * `[eventvox_aanbod]`, met `event="<ID van het event>"` (alleen dat event, bijvoorbeeld op de pagina van dat evenement),
   `producten="nee"` (zonder producten), `aantal="5"` (events) en `knop="Kaarten kopen"`
 * `[eventvox_events aantal="5" knop="Naar de webshop"]`
+* `bron="<code>"` bij `[eventvox_webshop]`, `[eventvox_aanbod]` en `[eventvox_events]` (ook in die blokken): bestellingen
+  via deze pagina tellen in EventVOX bij die bron (Rapportages > Herkomst; de bron maak je bij Delen op de eventpagina).
+  `?bron=` in het adres van de pagina gaat voor.
 * `[eventvox_pickup_rondes aantal="5" knop="Aanmelden"]`
 * `[eventvox_vrijwilliger_worden tekst="..." knop="Word vrijwilliger"]`
 * `[eventvox_sponsoren]`, met `pakketten="goud,platinum"` (alleen die pakketten), `groeperen="nee"` (één raster zonder
@@ -62,6 +65,10 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Nieuw: `bron="..."` bij de webshop, Aanbod en Komende events (shortcode en blok), en `?bron=` in het adres van de
+  pagina: bestellingen via je site tellen in EventVOX bij die bron (Rapportages > Herkomst).
+* Aanbod en Komende events: tickets die binnenkort in de verkoop gaan (als dat in EventVOX bij Webshop aan staat), met
+  *Te koop vanaf ...*.
 * Nieuw: `[eventvox_webshop event="..."]` zet de webshop van één evenement op een pagina, bijvoorbeeld op de pagina
   over dat evenement.
 * In de blokken EventVOX webshop en EventVOX aanbod en in de widget Aanbod kies je het evenement uit een lijst (de
