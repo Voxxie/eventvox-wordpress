@@ -7,7 +7,7 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 
 | Onderdeel | Blok / shortcode / widget | Hoe |
 |-----------|---------------------------|-----|
-| Webshop | `[eventvox_webshop]` | iframe van `<EventVOX>/shop/?t=<organisatie>`; met `?evx_event=<event>` in het adres van de pagina opent hij dat event (`shop/buy`), anders met `event="<uuid>"` (shortcode, blok) het event van die pagina; met `bron="<code>"` (of `?bron=` in het adres van de pagina, dat gaat voor) krijgt het adres `&bron=` (herkomst, `EventVOX_Settings::link_bron`) |
+| Webshop | `[eventvox_webshop]` | iframe van `<EventVOX>/shop/?t=<organisatie>`; met `?evx_event=<event>` in het adres van de pagina opent hij dat event (`shop/buy`), anders met `event="<uuid>"` (shortcode, blok) het event van die pagina; met `bron="<code>"` (of `?bron=` in het adres van de pagina, dat gaat voor) krijgt het adres `&bron=` (herkomst, `EventVOX_Settings::link_bron`); en altijd `&terug=<deze pagina>` (`EventVOX_Embeds::page_url`): moet de webshop het kader uit (inloggen met Google of Apple), dan toont hij *Terug naar <site>* |
 | Keuze van een event | blokken webshop en aanbod, widget Aanbod | `EventVOX_Lists::event_choices()` uit `GET /public/shop/{tenant}/events?limit=50` (alleen in de beheeromgeving opgehaald); een eerder gekozen event dat niet meer te koop is, blijft gekozen (*Eerder gekozen evenement*) |
 | Vrijwilligers | `[eventvox_vrijwilligers]` | iframe van `shop/volunteer?t=` |
 | Pick-Up formulier | `[eventvox_pickup]` | iframe van `pickup-embed/?tenant=` (de losse, inlijstbare versie van het formulier) |
