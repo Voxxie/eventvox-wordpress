@@ -94,3 +94,28 @@
     background: rgba(219, 166, 23, 0.1);
     font-size: 0.875em;
 }
+/* Aanbod: per event a heading line, the types with their price on the right, a Kopen button */
+.eventvox-offer-event {
+    margin: 0 0 1.5em;
+}
+.eventvox-offer-name {
+    margin: 0 0 0.25em;
+}
+.eventvox-offer-item {
+    justify-content: space-between;
+}
+.eventvox-price {
+    flex: 0 0 auto;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.eventvox-soldout {
+    color: #b32d2e;
+    opacity: 1;
+}
+.eventvox-left {
+    font-weight: 600;
+}
+.eventvox-members {
+    margin: 0 0 1em;
+}

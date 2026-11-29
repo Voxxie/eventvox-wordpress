@@ -1,6 +1,6 @@
 <?php
 /**
- * Classic widgets (Weergave > Widgets, also in the block widget editor under "Verouderde widget"): Komende events,
+ * Classic widgets (Weergave > Widgets, also in the block widget editor under "Verouderde widget"): Aanbod, Komende events,
  * Pick-Up rondes, Vrijwilliger worden and Sponsoren. Each shows a title and the list of EventVOX_Lists.
  */
 
@@ -13,6 +13,7 @@ class EventVOX_Widgets
     public static function init()
     {
         add_action('widgets_init', function () {
+            register_widget('EventVOX_Widget_Offer');
             register_widget('EventVOX_Widget_Events');
             register_widget('EventVOX_Widget_Pickups');
             register_widget('EventVOX_Widget_Volunteer');
@@ -106,6 +107,30 @@ class EventVOX_Widget_Events extends EventVOX_Widget
     protected function content(array $instance)
     {
         return EventVOX_Lists::events($instance);
+    }
+}
+
+class EventVOX_Widget_Offer extends EventVOX_Widget
+{
+    public function __construct()
+    {
+        parent::__construct('eventvox_offer', __('EventVOX: Aanbod', 'eventvox'),
+            ['description' => __('Wat er nog te koop is: tickets met prijs en beschikbaarheid, met een knop om te kopen.', 'eventvox'), 'show_instance_in_rest' => true]);
+    }
+
+    protected function fields()
+    {
+        return [
+            'title' => [__('Titel', 'eventvox'), __('Tickets', 'eventvox'), 'text'],
+            'limit' => [__('Aantal events', 'eventvox'), 3, 'number'],
+            'button' => [__('Tekst van de knop', 'eventvox'), __('Kopen', 'eventvox'), 'text'],
+        ];
+    }
+
+    protected function content(array $instance)
+    {
+        // A sidebar: the tickets only
+        return EventVOX_Lists::offer(['limit' => $instance['limit'], 'button' => $instance['button'], 'products' => 'nee']);
     }
 }
 

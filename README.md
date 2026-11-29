@@ -10,6 +10,7 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 | Webshop | `[eventvox_webshop]` | iframe van `<EventVOX>/shop/?t=<organisatie>`; met `?evx_event=<event>` in het adres van de pagina opent hij dat event (`shop/buy`) |
 | Vrijwilligers | `[eventvox_vrijwilligers]` | iframe van `shop/volunteer?t=` |
 | Pick-Up formulier | `[eventvox_pickup]` | iframe van `pickup-embed/?tenant=` (de losse, inlijstbare versie van het formulier) |
+| Aanbod | `[eventvox_aanbod]`, widget, blok | `GET /public/shop/{tenant}/offer` (60 s cache): per event de types die iedereen mag kopen (`price_cents`, `available`, `can_buy`, `reason`), `products`, `members_only`; per event **Kopen** zoals bij Komende events; `event=` voor één event, `producten="nee"` |
 | Komende events | `[eventvox_events]`, widget, blok | `GET /public/shop/{tenant}/events` |
 | Pick-Up rondes | `[eventvox_pickup_rondes]`, widget, blok | `GET /public/pickups/{tenant}` |
 | Vrijwilliger worden | `[eventvox_vrijwilliger_worden]`, widget, blok | `GET /public/shop/{tenant}` (`volunteer_signup`, `volunteer_intro`) |

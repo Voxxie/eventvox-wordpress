@@ -26,6 +26,12 @@ class EventVOX_Blocks
                 $height(700), function ($a) { return EventVOX_Embeds::render('vrijwilligers', $a); }],
             'pickup' => [__('EventVOX Pick-Up formulier', 'eventvox'), __('Het Pick-Up aanmeldformulier in een iframe.', 'eventvox'), 'car',
                 $height(800), function ($a) { return EventVOX_Embeds::render('pickup', $a); }],
+            'aanbod' => [__('EventVOX aanbod', 'eventvox'), __('Wat er nog te koop is: tickets met prijs en beschikbaarheid, en de producten.', 'eventvox'), 'tickets-alt',
+                [
+                    'event' => ['type' => 'string', 'default' => '', 'label' => __('Alleen dit event (ID uit EventVOX; leeg: alle)', 'eventvox')],
+                    'products' => ['type' => 'boolean', 'default' => true, 'label' => __('Producten tonen', 'eventvox')],
+                ] + $limit + $button,
+                function ($a) { return EventVOX_Lists::offer(['products' => !empty($a['products']) ? 'ja' : 'nee'] + $a); }],
             'events' => [__('EventVOX komende events', 'eventvox'), __('De komende events uit de webshop.', 'eventvox'), 'calendar-alt',
                 $limit + $button, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
