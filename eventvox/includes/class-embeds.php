@@ -9,6 +9,8 @@
  * [eventvox_webshop event="<uuid>"]     the shop of one event (EventVOX > event > Delen); ?evx_event= still wins
  * [eventvox_webshop bron="facebook"]    orders through this frame count for that source (EventVOX > Rapportages >
  *                                       Herkomst); ?bron= in the page address wins
+ * The webshop and the volunteer page get this page's address as ?terug=: when the shop has to leave the frame (Google
+ * and Apple refuse to be framed) it shows "Terug naar <site>" with it.
  * [eventvox_vrijwilligers hoogte="700"] the volunteer sign-up page of the shop
  * [eventvox_pickup hoogte="800"]        the Pick-Up sign-up form (/pickup-embed/)
  */
@@ -52,19 +54,31 @@ class EventVOX_Embeds
         if ($kind === 'pickup') {
             return EventVOX_Settings::app_link('pickup-embed/', ['tenant' => $tenant]);
         }
+        // This page, for the way back: when the shop has to leave the frame (logging in with Google or Apple), it shows
+        // "Terug naar <site>" with it
+        $back = self::page_url();
+        $return = $back !== '' ? ['terug' => $back] : [];
         if ($kind === 'vrijwilligers') {
-            return EventVOX_Settings::app_link('shop/volunteer', ['t' => $tenant]);
+            return EventVOX_Settings::app_link('shop/volunteer', ['t' => $tenant] + $return);
         }
         // A widget's link to one event (?evx_event=), else the event of the shortcode or block: open the shop at that event
         $linked = isset($_GET['evx_event']) ? sanitize_text_field(wp_unslash($_GET['evx_event'])) : '';
         $event = EventVOX_Settings::is_uuid($linked) ? $linked : trim((string) $event);
         // Herkomst: the source's code goes along, the shop keeps it for the order
         $bron = EventVOX_Settings::link_bron($bron);
-        $extra = $bron !== '' ? ['bron' => $bron] : [];
+        $extra = ($bron !== '' ? ['bron' => $bron] : []) + $return;
         if (EventVOX_Settings::is_uuid($event)) {
             return EventVOX_Settings::app_link('shop/buy', ['t' => $tenant, 'event' => strtolower($event)] + $extra);
         }
         return EventVOX_Settings::app_link('shop/', ['t' => $tenant] + $extra);
+    }
+
+    /** The address of the page being shown (its permalink; else the home page), '' when there is none */
+    private static function page_url()
+    {
+        $id = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
+        $url = $id && is_singular() ? get_permalink($id) : home_url('/');
+        return is_string($url) ? esc_url_raw($url) : '';
     }
 
     public static function render($kind, array $args = [])

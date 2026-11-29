@@ -65,6 +65,10 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Logt een bezoeker in de webshop op je site in met Google of Apple, dan opent de webshop los (Google en Apple werken
+  niet in een kader). Die toont nu bovenaan *Terug naar <je site>*, naar de pagina waar de webshop op stond.
+
+= 0.4.0 =
 * Nieuw: `bron="..."` bij de webshop, Aanbod en Komende events (shortcode en blok), en `?bron=` in het adres van de
   pagina: bestellingen via je site tellen in EventVOX bij die bron (Rapportages > Herkomst).
 * Aanbod en Komende events: tickets die binnenkort in de verkoop gaan (als dat in EventVOX bij Webshop aan staat), met
