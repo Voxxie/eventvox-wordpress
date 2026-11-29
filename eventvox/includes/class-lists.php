@@ -123,6 +123,7 @@ class EventVOX_Lists
         }
         $events = $answer['data'] ?? [];
         $page = EventVOX_Settings::page_link('shop_page');
+        $prices = self::prices($tenant);
         if (!$events) {
             return self::wrap('events', '<p class="eventvox-empty">' . esc_html__('Er staan op dit moment geen events in de verkoop.', 'eventvox') . '</p>');
         }
@@ -140,6 +141,7 @@ class EventVOX_Lists
                 . '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
                 . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
                 . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
+                . ($prices[$uuid] ?? '')
                 . '</div></li>';
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
@@ -180,6 +182,42 @@ class EventVOX_Lists
                 . '</div><span class="eventvox-price">' . esc_html(self::price($item['price_cents'] ?? 0)) . '</span></li>';
         }
         return '<ul class="eventvox-list eventvox-offer-list">' . $out . '</ul>';
+    }
+
+    /**
+     * Per event of the offer a line "vanaf € 3,50" (the lowest price of what can still be bought), or Uitverkocht
+     * when everything anyone may buy is sold out; nothing when EventVOX does not answer (an older EventVOX) or the
+     * event has only tickets for members
+     * @return array event uuid => HTML
+     */
+    private static function prices($tenant)
+    {
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/offer', 60);
+        if (is_wp_error($answer)) {
+            return [];
+        }
+        $out = [];
+        foreach ($answer['events'] ?? [] as $event) {
+            $types = $event['ticket_types'] ?? [];
+            $buyable = array_filter($types, function ($t) { return !empty($t['can_buy']); });
+            if ($buyable) {
+                $paid = array_filter(array_map(function ($t) { return (int) ($t['price_cents'] ?? 0); }, $buyable));
+                $free = count($paid) < count($buyable);
+                if (!$paid) {
+                    $text = __('Gratis', 'eventvox');
+                } elseif ($free) {
+                    /* translators: %s: lowest price, e.g. € 3,50 */
+                    $text = sprintf(__('gratis, of vanaf %s', 'eventvox'), self::price(min($paid)));
+                } else {
+                    /* translators: %s: lowest price, e.g. € 3,50 */
+                    $text = sprintf(__('vanaf %s', 'eventvox'), self::price(min($paid)));
+                }
+                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-from">' . esc_html($text) . '</span>';
+            } elseif ($types && array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'sold_out'; })) {
+                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-soldout">' . esc_html__('Uitverkocht', 'eventvox') . '</span>';
+            }
+        }
+        return $out;
     }
 
     /** What is on sale for visitors without an account (GET /public/shop/{tenant}/offer) */

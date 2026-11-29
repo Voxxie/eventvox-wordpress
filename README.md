@@ -11,7 +11,7 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 | Vrijwilligers | `[eventvox_vrijwilligers]` | iframe van `shop/volunteer?t=` |
 | Pick-Up formulier | `[eventvox_pickup]` | iframe van `pickup-embed/?tenant=` (de losse, inlijstbare versie van het formulier) |
 | Aanbod | `[eventvox_aanbod]`, widget, blok | `GET /public/shop/{tenant}/offer` (60 s cache): per event de types die iedereen mag kopen (`price_cents`, `available`, `can_buy`, `reason`), `products`, `members_only`; per event **Kopen** zoals bij Komende events; `event=` voor één event, `producten="nee"` |
-| Komende events | `[eventvox_events]`, widget, blok | `GET /public/shop/{tenant}/events` |
+| Komende events | `[eventvox_events]`, widget, blok | `GET /public/shop/{tenant}/events`; per event *vanaf € 3,50* (laagste prijs van wat te koop is), *Gratis* of *Uitverkocht* uit `GET /public/shop/{tenant}/offer` (geen regel als dat niet antwoordt of het event alleen ledentickets heeft) |
 | Pick-Up rondes | `[eventvox_pickup_rondes]`, widget, blok | `GET /public/pickups/{tenant}` |
 | Vrijwilliger worden | `[eventvox_vrijwilliger_worden]`, widget, blok | `GET /public/shop/{tenant}` (`volunteer_signup`, `volunteer_intro`) |
 | Sponsoren | `[eventvox_sponsoren]`, widget, blok | `GET /public/sponsors/{tenant}[?year=]` (de actieve sponsoren van het jaar: `name`, `package` 0–4, `website`, `logo_url`); per pakket van hoog naar laag, logo met link naar `website` (`rel="sponsored"`), zonder logo de naam |

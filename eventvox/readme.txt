@@ -62,6 +62,7 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 = Volgende versie =
 * Nieuw: Aanbod, als blok, shortcode `[eventvox_aanbod]` en widget. Wat er nog te koop is, met prijs en
   beschikbaarheid, voor bezoekers zonder account. Werkt met EventVOX vanaf eind november 2026.
+* Komende events: bij elk event *vanaf € 3,50* (de laagste prijs van wat nog te koop is) of *Uitverkocht*.
 * Nieuw: Sponsoren, als blok, shortcode `[eventvox_sponsoren]` en widget. Een pagina met de logo's van je sponsoren
   van dit jaar, per pakket, die zichzelf bijhoudt vanuit EventVOX.
 * EventVOX staat nu op eventvox.nl. De adressen worden bij deze update vanzelf overgezet; een zelf ingevuld adres
