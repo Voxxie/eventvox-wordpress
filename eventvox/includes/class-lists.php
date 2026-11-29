@@ -186,6 +186,12 @@ class EventVOX_Lists
     {
         if (empty($item['can_buy'])) {
             $text = ($item['reason'] ?? '') === 'sold_out' ? __('Uitverkocht', 'eventvox') : __('Niet te koop', 'eventvox');
+            // Verkoop binnenkort (EventVOX shows types whose sale starts soon): when it starts
+            if (($item['reason'] ?? '') === 'not_on_sale' && !empty($item['sale_starts_at'])) {
+                /* translators: %s: date and time the sale starts */
+                $text = sprintf(__('Te koop vanaf %s', 'eventvox'), self::when($item['sale_starts_at']));
+                return '<span class="eventvox-meta">' . esc_html($text) . '</span>';
+            }
             return '<span class="eventvox-meta eventvox-soldout">' . esc_html($text) . '</span>';
         }
         if (isset($item['available']) && $item['available'] !== null && (int) $item['available'] <= 20) {
@@ -238,6 +244,9 @@ class EventVOX_Lists
                     $text = sprintf(__('vanaf %s', 'eventvox'), self::price(min($paid)));
                 }
                 $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-from">' . esc_html($text) . '</span>';
+            } elseif ($soon = array_filter(array_column(array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'not_on_sale'; }), 'sale_starts_at'))) {
+                /* translators: %s: date the sale starts */
+                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta">' . esc_html(sprintf(__('Te koop vanaf %s', 'eventvox'), self::when(min($soon), null, false))) . '</span>';
             } elseif ($types && array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'sold_out'; })) {
                 $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-soldout">' . esc_html__('Uitverkocht', 'eventvox') . '</span>';
             }

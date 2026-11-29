@@ -62,6 +62,8 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Aanbod en Komende events: tickets die binnenkort in de verkoop gaan (als dat in EventVOX bij Webshop aan staat), met
+  *Te koop vanaf ...*.
 * Nieuw: `[eventvox_webshop event="..."]` zet de webshop van één evenement op een pagina, bijvoorbeeld op de pagina
   over dat evenement.
 * In de blokken EventVOX webshop en EventVOX aanbod en in de widget Aanbod kies je het evenement uit een lijst (de
