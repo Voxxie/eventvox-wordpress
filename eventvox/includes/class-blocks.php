@@ -21,7 +21,8 @@ class EventVOX_Blocks
         $button = ['button' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van de knop (leeg: standaard)', 'eventvox')]];
         return [
             'webshop' => [__('EventVOX webshop', 'eventvox'), __('De webshop in een iframe die meegroeit met de inhoud.', 'eventvox'), 'cart',
-                $height(900), function ($a) { return EventVOX_Embeds::render('webshop', $a); }],
+                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Alleen dit event (ID uit EventVOX > event > Delen; leeg: de hele webshop)', 'eventvox')]],
+                function ($a) { return EventVOX_Embeds::render('webshop', $a); }],
             'vrijwilligers' => [__('EventVOX vrijwilligers', 'eventvox'), __('De aanmeldpagina voor vrijwilligers in een iframe.', 'eventvox'), 'groups',
                 $height(700), function ($a) { return EventVOX_Embeds::render('vrijwilligers', $a); }],
             'pickup' => [__('EventVOX Pick-Up formulier', 'eventvox'), __('Het Pick-Up aanmeldformulier in een iframe.', 'eventvox'), 'car',
