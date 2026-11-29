@@ -62,8 +62,11 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
-* Nieuw: `[eventvox_webshop event="..."]` (en de instelling *Alleen dit event* in het blok EventVOX webshop) zet de
-  webshop van één evenement op een pagina, bijvoorbeeld op de pagina over dat evenement.
+* Nieuw: `[eventvox_webshop event="..."]` zet de webshop van één evenement op een pagina, bijvoorbeeld op de pagina
+  over dat evenement.
+* In de blokken EventVOX webshop en EventVOX aanbod en in de widget Aanbod kies je het evenement uit een lijst (de
+  evenementen die nu te koop zijn), in plaats van een ID te plakken.
+* Aanbod: producten die in EventVOX bij een evenement horen, staan bij dat evenement; de algemene onderaan.
 * Nieuw: Aanbod, als blok, shortcode `[eventvox_aanbod]` en widget. Wat er nog te koop is, met prijs en
   beschikbaarheid, voor bezoekers zonder account. Werkt met EventVOX vanaf eind november 2026.
 * Komende events: bij elk event *vanaf € 3,50* (de laagste prijs van wat nog te koop is) of *Uitverkocht*.

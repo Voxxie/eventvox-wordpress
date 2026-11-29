@@ -11,6 +11,7 @@
     var TextControl = wp.components.TextControl;
     var TextareaControl = wp.components.TextareaControl;
     var ToggleControl = wp.components.ToggleControl;
+    var SelectControl = wp.components.SelectControl;
     var Placeholder = wp.components.Placeholder;
     var ServerSideRender = wp.serverSideRender;
 
@@ -40,6 +41,25 @@
                             onChange: function (value) {
                                 var update = {};
                                 update[key] = !!value;
+                                props.setAttributes(update);
+                            },
+                        });
+                    }
+                    if (spec.options) {
+                        // The events on sale now; one chosen earlier that is no longer in the list stays chosen
+                        var options = spec.options.slice();
+                        var current = props.attributes[key] || '';
+                        if (current && !options.some(function (o) { return o.value === current; })) {
+                            options.push({ value: current, label: config.pastEvent });
+                        }
+                        return el(SelectControl, {
+                            key: key,
+                            label: spec.label,
+                            value: current,
+                            options: options,
+                            onChange: function (value) {
+                                var update = {};
+                                update[key] = value;
                                 props.setAttributes(update);
                             },
                         });

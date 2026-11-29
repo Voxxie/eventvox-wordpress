@@ -24,7 +24,7 @@ class EventVOX_Widgets
 
 abstract class EventVOX_Widget extends WP_Widget
 {
-    /** [field => [label, default, type]]; type number, text or textarea */
+    /** [field => [label, default, type]]; type number, text, textarea or event (a choice of the events on sale) */
     abstract protected function fields();
 
     abstract protected function content(array $instance);
@@ -52,7 +52,17 @@ abstract class EventVOX_Widget extends WP_Widget
             $id = $this->get_field_id($key);
             $name = $this->get_field_name($key);
             echo '<p><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
-            if ($type === 'textarea') {
+            if ($type === 'event') {
+                $choices = EventVOX_Lists::event_choices();
+                if ($instance[$key] !== '' && !in_array($instance[$key], array_column($choices, 'value'), true)) {
+                    $choices[] = ['value' => $instance[$key], 'label' => __('Eerder gekozen evenement (nu niet te koop)', 'eventvox')];
+                }
+                echo ' <select class="widefat" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">';
+                foreach ($choices as $choice) {
+                    echo '<option value="' . esc_attr($choice['value']) . '"' . selected($instance[$key], $choice['value'], false) . '>' . esc_html($choice['label']) . '</option>';
+                }
+                echo '</select>';
+            } elseif ($type === 'textarea') {
                 echo '<textarea class="widefat" rows="4" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">' . esc_textarea($instance[$key]) . '</textarea>';
             } elseif ($type === 'number') {
                 echo ' <input class="tiny-text" type="number" min="1" max="20" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="' . esc_attr($instance[$key]) . '">';
@@ -72,6 +82,11 @@ abstract class EventVOX_Widget extends WP_Widget
         $out = [];
         foreach ($this->fields() as $key => [, $default, $type]) {
             $value = $new[$key] ?? $default;
+            if ($type === 'event') {
+                $value = sanitize_text_field($value);
+                $out[$key] = EventVOX_Settings::is_uuid($value) ? strtolower($value) : '';
+                continue;
+            }
             $out[$key] = $type === 'number' ? max(1, min(20, (int) $value)) : ($type === 'textarea' ? sanitize_textarea_field($value) : sanitize_text_field($value));
         }
         return $out;
@@ -122,6 +137,7 @@ class EventVOX_Widget_Offer extends EventVOX_Widget
     {
         return [
             'title' => [__('Titel', 'eventvox'), __('Tickets', 'eventvox'), 'text'],
+            'event' => [__('Evenement', 'eventvox'), '', 'event'],
             'limit' => [__('Aantal events', 'eventvox'), 3, 'number'],
             'button' => [__('Tekst van de knop', 'eventvox'), __('Kopen', 'eventvox'), 'text'],
         ];
@@ -130,7 +146,7 @@ class EventVOX_Widget_Offer extends EventVOX_Widget
     protected function content(array $instance)
     {
         // A sidebar: the tickets only
-        return EventVOX_Lists::offer(['limit' => $instance['limit'], 'button' => $instance['button'], 'products' => 'nee']);
+        return EventVOX_Lists::offer(['event' => $instance['event'], 'limit' => $instance['limit'], 'button' => $instance['button'], 'products' => 'nee']);
     }
 }
 
