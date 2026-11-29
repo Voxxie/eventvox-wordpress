@@ -2,9 +2,9 @@
 /**
  * The small blocks of EventVOX information for a page or a sidebar, drawn on this server from the public API:
  *
- * [eventvox_events aantal="5" knop="Bekijk alle events"]  coming events on sale, each linking to the shop, with "vanaf € 3,50"
+ * [eventvox_events aantal="5" knop="Bekijk alle events" bron=""]  coming events on sale, each linking to the shop, with "vanaf € 3,50"
  *                                                         or Uitverkocht from the offer
- * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen"]
+ * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen" bron=""]
  *                                                         what is on sale (EventVOX's page Aanbod): per event the ticket
  *                                                         types anyone may buy with price and Nog 12 / Uitverkocht, a
  *                                                         Kopen button per event, and the products; event="<uuid>" for
@@ -16,6 +16,9 @@
  * [eventvox_sponsoren pakketten="goud,platinum" groeperen="ja" namen="nee" jaar=""]
  *                                                         the active sponsors of the year (EventVOX > Sponsoring): logos
  *                                                         linking to their sites, grouped by package, highest first
+ *
+ * bron="<code>": the links to the shop carry that source's code (herkomst, EventVOX > Rapportages > Herkomst); ?bron= in
+ * the address of the page wins (EventVOX_Settings::link_bron).
  *
  * The same output in the widgets (class-widgets.php) and the blocks (class-blocks.php). Links go to the pages of this
  * site set in Instellingen > EventVOX, or else to EventVOX itself. Nothing to show: the shortcode shows nothing (for a
@@ -34,12 +37,12 @@ class EventVOX_Lists
     public static function init()
     {
         add_shortcode('eventvox_events', function ($atts) {
-            $atts = shortcode_atts(['aantal' => 5, 'knop' => ''], $atts, 'eventvox_events');
-            return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop']]);
+            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => ''], $atts, 'eventvox_events');
+            return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
-            $atts = shortcode_atts(['event' => '', 'producten' => 'ja', 'aantal' => 5, 'knop' => ''], $atts, 'eventvox_aanbod');
-            return self::offer(['event' => $atts['event'], 'products' => $atts['producten'], 'limit' => $atts['aantal'], 'button' => $atts['knop']]);
+            $atts = shortcode_atts(['event' => '', 'producten' => 'ja', 'aantal' => 5, 'knop' => '', 'bron' => ''], $atts, 'eventvox_aanbod');
+            return self::offer(['event' => $atts['event'], 'products' => $atts['producten'], 'limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron']]);
         });
         add_shortcode('eventvox_pickup_rondes', function ($atts) {
             $atts = shortcode_atts(['aantal' => 5, 'knop' => ''], $atts, 'eventvox_pickup_rondes');
@@ -53,6 +56,21 @@ class EventVOX_Lists
             $atts = shortcode_atts(['pakketten' => '', 'groeperen' => 'ja', 'namen' => 'nee', 'jaar' => ''], $atts, 'eventvox_sponsoren');
             return self::sponsors(['packages' => $atts['pakketten'], 'group' => $atts['groeperen'], 'names' => $atts['namen'], 'year' => $atts['jaar']]);
         });
+    }
+
+    /**
+     * To the shop page of this site with the event, or to the EventVOX shop itself; with the source's code (herkomst)
+     * when there is one: the page's webshop frame passes ?bron= on, the shop keeps it for the order
+     */
+    private static function shop_link($page, $tenant, $uuid, $bron, $path = 'shop/buy')
+    {
+        $bron = EventVOX_Settings::link_bron($bron);
+        $extra = $bron !== '' ? ['bron' => $bron] : [];
+        $event = $uuid !== '' ? ['evx_event' => $uuid] : [];
+        if ($page) {
+            return $event + $extra ? add_query_arg(array_map('rawurlencode', $event + $extra), $page) : $page;
+        }
+        return EventVOX_Settings::app_link($path, ['t' => $tenant] + ($uuid !== '' ? ['event' => $uuid] : []) + $extra);
     }
 
     private static function limit($value)
@@ -131,9 +149,7 @@ class EventVOX_Lists
         $items = '';
         foreach ($events as $event) {
             $uuid = (string) ($event['event_uuid'] ?? '');
-            // To the shop page of this site with the event, or to the EventVOX shop itself
-            $link = $page ? add_query_arg('evx_event', rawurlencode($uuid), $page)
-                : EventVOX_Settings::app_link('shop/buy', ['t' => $tenant, 'event' => $uuid]);
+            $link = self::shop_link($page, $tenant, $uuid, $args['bron'] ?? '');
             $start = $event['startdatetime'] ?? null;
             $items .= '<li class="eventvox-item">'
                 . (!empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https'
@@ -147,7 +163,7 @@ class EventVOX_Lists
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
         return self::wrap('events', '<ul class="eventvox-list">' . $items . '</ul>'
-            . self::button($page ?: EventVOX_Settings::app_link('shop/', ['t' => $tenant]), $label));
+            . self::button(self::shop_link($page, $tenant, '', $args['bron'] ?? '', 'shop/'), $label));
     }
 
     /**
@@ -290,8 +306,7 @@ class EventVOX_Lists
             $types = $event['ticket_types'] ?? [];
             $start = $event['startdatetime'] ?? null;
             $meta = array_filter([$start ? self::when($start, $event['enddatetime'] ?? null) : '', (string) ($event['location'] ?? '')]);
-            $link = $page ? add_query_arg('evx_event', rawurlencode($uuid), $page)
-                : EventVOX_Settings::app_link('shop/buy', ['t' => $tenant, 'event' => $uuid]);
+            $link = self::shop_link($page, $tenant, $uuid, $args['bron'] ?? '');
             $buyable = array_filter($types, function ($t) { return !empty($t['can_buy']); });
             $content .= '<div class="eventvox-offer-event">'
                 . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>'
@@ -305,7 +320,7 @@ class EventVOX_Lists
             $content .= '<div class="eventvox-offer-event eventvox-offer-products">'
                 . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html__('Producten', 'eventvox') . '</span></p>'
                 . self::offer_list($products)
-                . ($buyable ? self::button($page ?: EventVOX_Settings::app_link('shop/buy', ['t' => $tenant]), $label) : '')
+                . ($buyable ? self::button(self::shop_link($page, $tenant, '', $args['bron'] ?? ''), $label) : '')
                 . '</div>';
         }
         if (!empty($answer['members_only'])) {

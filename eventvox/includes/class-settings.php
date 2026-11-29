@@ -98,6 +98,30 @@ class EventVOX_Settings
         return is_string($value) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value);
     }
 
+    /**
+     * A source code (herkomst, EventVOX > event > Delen > Bron) as EventVOX stores it: lower case a-z, 0-9 and single
+     * hyphens, at most 40; '' when nothing is left
+     */
+    public static function bron($value)
+    {
+        if (!is_string($value) && !is_int($value)) {
+            return '';
+        }
+        $code = strtolower(remove_accents(str_replace('ß', 'ss', trim((string) $value))));
+        $code = trim((string) preg_replace('/[^a-z0-9]+/', '-', $code), '-');
+        return rtrim(substr($code, 0, 40), '-');
+    }
+
+    /**
+     * The source for links to the shop: ?bron= in the address of this page (a poster's QR code pointing to this site)
+     * wins over the one set in the shortcode, block or widget
+     */
+    public static function link_bron($set = '')
+    {
+        $from_page = isset($_GET['bron']) ? self::bron(sanitize_text_field(wp_unslash($_GET['bron']))) : '';
+        return $from_page !== '' ? $from_page : self::bron($set);
+    }
+
     /** The organisation ID, or '' when it is not (properly) set */
     public static function tenant()
     {

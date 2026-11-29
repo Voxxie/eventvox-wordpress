@@ -25,7 +25,8 @@
   `volunteer_intro`), `GET /public/shop/{tenant}/events`, `GET /public/shop/{tenant}/offer` (the Aanbod list: `events[].ticket_types`,
   `products`, `members_only`), `GET /public/pickups/{tenant}` (`rounds`),
   `GET /public/sponsors/{tenant}[?year=]` (`name`, `package`, `website`, `logo_url`; `404` with the module off).
-- EventVOX frontend (Voxxie/eventvox-frontend): `shop/?t=`, `shop/volunteer?t=`, `shop/buy?t=&event=`,
+- EventVOX frontend (Voxxie/eventvox-frontend): `shop/?t=`, `shop/volunteer?t=`, `shop/buy?t=&event=` (both with an
+  optional `&bron=<code>`: herkomst, kept by the shop for the order),
   `pickup-embed/?tenant=` (framable, and the Pick-Up rounds' link target without a page of the site). The app sends
   `www.` to the bare address: `app_url` is stored without it (`EventVOX_Settings::without_www`), as the frames' messages
   come from the bare address.

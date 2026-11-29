@@ -21,7 +21,7 @@ class EventVOX_Blocks
         $button = ['button' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van de knop (leeg: standaard)', 'eventvox')]];
         return [
             'webshop' => [__('EventVOX webshop', 'eventvox'), __('De webshop in een iframe die meegroeit met de inhoud.', 'eventvox'), 'cart',
-                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true]],
+                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true], 'bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
                 function ($a) { return EventVOX_Embeds::render('webshop', $a); }],
             'vrijwilligers' => [__('EventVOX vrijwilligers', 'eventvox'), __('De aanmeldpagina voor vrijwilligers in een iframe.', 'eventvox'), 'groups',
                 $height(700), function ($a) { return EventVOX_Embeds::render('vrijwilligers', $a); }],
@@ -31,10 +31,10 @@ class EventVOX_Blocks
                 [
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
                     'products' => ['type' => 'boolean', 'default' => true, 'label' => __('Producten tonen', 'eventvox')],
-                ] + $limit + $button,
+                ] + $limit + $button + ['bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
                 function ($a) { return EventVOX_Lists::offer(['products' => !empty($a['products']) ? 'ja' : 'nee'] + $a); }],
             'events' => [__('EventVOX komende events', 'eventvox'), __('De komende events uit de webshop.', 'eventvox'), 'calendar-alt',
-                $limit + $button, function ($a) { return EventVOX_Lists::events($a); }],
+                $limit + $button + ['bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]], function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
                 $limit + $button, function ($a) { return EventVOX_Lists::pickups($a); }],
             'vrijwilliger-worden' => [__('EventVOX vrijwilliger worden', 'eventvox'), __('Een oproep om vrijwilliger te worden.', 'eventvox'), 'heart',
