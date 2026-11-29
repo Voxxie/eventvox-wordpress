@@ -2,7 +2,8 @@
 /**
  * The small blocks of EventVOX information for a page or a sidebar, drawn on this server from the public API:
  *
- * [eventvox_events aantal="5" knop="Bekijk alle events"]  coming events on sale, each linking to the shop
+ * [eventvox_events aantal="5" knop="Bekijk alle events"]  coming events on sale, each linking to the shop, with "vanaf € 3,50"
+ *                                                         or Uitverkocht from the offer
  * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen"]
  *                                                         what is on sale (EventVOX's page Aanbod): per event the ticket
  *                                                         types anyone may buy with price and Nog 12 / Uitverkocht, a
