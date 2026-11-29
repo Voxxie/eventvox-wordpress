@@ -150,6 +150,30 @@ class EventVOX_Lists
             . self::button($page ?: EventVOX_Settings::app_link('shop/', ['t' => $tenant]), $label));
     }
 
+    /**
+     * The events to choose from in a block or widget (Alleen dit event): the ones on sale now, with their date, and
+     * "Alle evenementen" first. Only what EventVOX shows without logging in; on an error only "Alle evenementen".
+     * @return array[] [['value' => uuid or '', 'label' => text], ...]
+     */
+    public static function event_choices()
+    {
+        $choices = [['value' => '', 'label' => __('Alle evenementen', 'eventvox')]];
+        $tenant = EventVOX_Settings::tenant();
+        if ($tenant === '') {
+            return $choices;
+        }
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=50');
+        if (is_wp_error($answer)) {
+            return $choices;
+        }
+        foreach ($answer['data'] ?? [] as $event) {
+            $start = $event['startdatetime'] ?? null;
+            $choices[] = ['value' => (string) ($event['event_uuid'] ?? ''),
+                'label' => (string) ($event['name'] ?? '') . ($start ? ' (' . self::when($start, null, false) . ')' : '')];
+        }
+        return $choices;
+    }
+
     /** "€ 3,50", or Gratis */
     private static function price($cents)
     {
@@ -238,8 +262,14 @@ class EventVOX_Lists
             return $only === '' || strtolower((string) ($e['event_uuid'] ?? '')) === $only;
         }));
         $events = array_slice($events, 0, $only === '' ? self::limit($args['limit'] ?? 5) : 1);
-        $with_products = $only === '' && !in_array(strtolower((string) ($args['products'] ?? 'ja')), ['nee', 'no', '0', 'false', ''], true);
-        $products = $with_products ? ($answer['products'] ?? []) : [];
+        $with_products = !in_array(strtolower((string) ($args['products'] ?? 'ja')), ['nee', 'no', '0', 'false', ''], true);
+        // A product of an event stands with that event, the general ones (event_uuid null) at the bottom
+        $products_of = function ($uuid) use ($answer, $with_products) {
+            return $with_products ? array_values(array_filter($answer['products'] ?? [], function ($p) use ($uuid) {
+                return ($p['event_uuid'] ?? null) === $uuid;
+            })) : [];
+        };
+        $products = $products_of(null);
         if (!$events && !$products) {
             return self::wrap('offer', '<p class="eventvox-empty">' . esc_html__('Er is op dit moment niets te koop.', 'eventvox') . '</p>');
         }
@@ -257,7 +287,7 @@ class EventVOX_Lists
             $content .= '<div class="eventvox-offer-event">'
                 . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>'
                 . ($meta ? '<span class="eventvox-meta">' . esc_html(implode(' · ', $meta)) . '</span>' : '') . '</p>'
-                . self::offer_list($types)
+                . self::offer_list(array_merge($types, $products_of($uuid)))
                 . ($buyable ? self::button($link, $label) : '')
                 . '</div>';
         }

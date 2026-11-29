@@ -29,6 +29,8 @@ Alles kan als blok (zoek op "EventVOX"), als shortcode en als widget.
 Shortcodes:
 
 * `[eventvox_webshop]`, `[eventvox_vrijwilligers]`, `[eventvox_pickup]` (met `hoogte="900"` voor de starthoogte)
+* `[eventvox_webshop event="<ID van het event>"]`: de webshop bij één evenement (het ID en deze code staan in EventVOX
+  op de eventpagina bij Delen)
 * `[eventvox_aanbod]`, met `event="<ID van het event>"` (alleen dat event, bijvoorbeeld op de pagina van dat evenement),
   `producten="nee"` (zonder producten), `aantal="5"` (events) en `knop="Kaarten kopen"`
 * `[eventvox_events aantal="5" knop="Naar de webshop"]`
@@ -60,6 +62,11 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Nieuw: `[eventvox_webshop event="..."]` zet de webshop van één evenement op een pagina, bijvoorbeeld op de pagina
+  over dat evenement.
+* In de blokken EventVOX webshop en EventVOX aanbod en in de widget Aanbod kies je het evenement uit een lijst (de
+  evenementen die nu te koop zijn), in plaats van een ID te plakken.
+* Aanbod: producten die in EventVOX bij een evenement horen, staan bij dat evenement; de algemene onderaan.
 * Nieuw: Aanbod, als blok, shortcode `[eventvox_aanbod]` en widget. Wat er nog te koop is, met prijs en
   beschikbaarheid, voor bezoekers zonder account. Werkt met EventVOX vanaf eind november 2026.
 * Komende events: bij elk event *vanaf € 3,50* (de laagste prijs van wat nog te koop is) of *Uitverkocht*.

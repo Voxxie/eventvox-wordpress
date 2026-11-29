@@ -21,14 +21,15 @@ class EventVOX_Blocks
         $button = ['button' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van de knop (leeg: standaard)', 'eventvox')]];
         return [
             'webshop' => [__('EventVOX webshop', 'eventvox'), __('De webshop in een iframe die meegroeit met de inhoud.', 'eventvox'), 'cart',
-                $height(900), function ($a) { return EventVOX_Embeds::render('webshop', $a); }],
+                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true]],
+                function ($a) { return EventVOX_Embeds::render('webshop', $a); }],
             'vrijwilligers' => [__('EventVOX vrijwilligers', 'eventvox'), __('De aanmeldpagina voor vrijwilligers in een iframe.', 'eventvox'), 'groups',
                 $height(700), function ($a) { return EventVOX_Embeds::render('vrijwilligers', $a); }],
             'pickup' => [__('EventVOX Pick-Up formulier', 'eventvox'), __('Het Pick-Up aanmeldformulier in een iframe.', 'eventvox'), 'car',
                 $height(800), function ($a) { return EventVOX_Embeds::render('pickup', $a); }],
             'aanbod' => [__('EventVOX aanbod', 'eventvox'), __('Wat er nog te koop is: tickets met prijs en beschikbaarheid, en de producten.', 'eventvox'), 'tickets-alt',
                 [
-                    'event' => ['type' => 'string', 'default' => '', 'label' => __('Alleen dit event (ID uit EventVOX; leeg: alle)', 'eventvox')],
+                    'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
                     'products' => ['type' => 'boolean', 'default' => true, 'label' => __('Producten tonen', 'eventvox')],
                 ] + $limit + $button,
                 function ($a) { return EventVOX_Lists::offer(['products' => !empty($a['products']) ? 'ja' : 'nee'] + $a); }],
@@ -65,7 +66,18 @@ class EventVOX_Blocks
         wp_register_style('eventvox', EVENTVOX_URL . 'assets/eventvox.css', [], EVENTVOX_VERSION);
 
         $client = [];
+        // The events to choose from: only for the editor (asked from EventVOX, cached a few minutes)
+        $choices = null;
         foreach (self::blocks() as $name => [$title, $description, $icon, $attributes, $render]) {
+            foreach ($attributes as $key => $attribute) {
+                if (!empty($attribute['events'])) {
+                    if ($choices === null) {
+                        $choices = is_admin() ? EventVOX_Lists::event_choices() : [];
+                    }
+                    $attributes[$key]['options'] = $choices;
+                    unset($attributes[$key]['events']);
+                }
+            }
             $schema = [];
             foreach ($attributes as $key => $attribute) {
                 $schema[$key] = ['type' => $attribute['type'], 'default' => $attribute['default']];
@@ -93,6 +105,8 @@ class EventVOX_Blocks
             'frameNote' => __('Op de pagina staat hier de EventVOX-pagina zelf; die groeit mee met de inhoud.', 'eventvox'),
             'setupNote' => __('Vul eerst het organisatie-ID in bij Instellingen > EventVOX.', 'eventvox'),
             'settingsTitle' => __('Instellingen', 'eventvox'),
+            /* translators: an event chosen earlier that is no longer on sale */
+            'pastEvent' => __('Eerder gekozen evenement (nu niet te koop)', 'eventvox'),
         ]) . ';', 'before');
     }
 }

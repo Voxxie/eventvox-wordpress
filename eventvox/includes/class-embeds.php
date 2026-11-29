@@ -6,6 +6,7 @@
  * address only).
  *
  * [eventvox_webshop hoogte="900"]       the shop; with ?evx_event=<event uuid> in the page address it opens that event
+ * [eventvox_webshop event="<uuid>"]     the shop of one event (EventVOX > event > Delen); ?evx_event= still wins
  * [eventvox_vrijwilligers hoogte="700"] the volunteer sign-up page of the shop
  * [eventvox_pickup hoogte="800"]        the Pick-Up sign-up form (/pickup-embed/)
  */
@@ -27,8 +28,8 @@ class EventVOX_Embeds
         add_action('wp_enqueue_scripts', [__CLASS__, 'register_assets']);
         foreach (array_keys(self::KINDS) as $kind) {
             add_shortcode('eventvox_' . $kind, function ($atts) use ($kind) {
-                $atts = shortcode_atts(['hoogte' => self::KINDS[$kind]['height'], 'titel' => ''], $atts, 'eventvox_' . $kind);
-                return self::render($kind, ['height' => $atts['hoogte'], 'title' => $atts['titel']]);
+                $atts = shortcode_atts(['hoogte' => self::KINDS[$kind]['height'], 'titel' => '', 'event' => ''], $atts, 'eventvox_' . $kind);
+                return self::render($kind, ['height' => $atts['hoogte'], 'title' => $atts['titel'], 'event' => $atts['event']]);
             });
         }
     }
@@ -40,7 +41,7 @@ class EventVOX_Embeds
     }
 
     /** The address in the frame, or null without an organisation ID */
-    public static function src($kind)
+    public static function src($kind, $event = '')
     {
         $tenant = EventVOX_Settings::tenant();
         if ($tenant === '') {
@@ -52,8 +53,9 @@ class EventVOX_Embeds
         if ($kind === 'vrijwilligers') {
             return EventVOX_Settings::app_link('shop/volunteer', ['t' => $tenant]);
         }
-        // A widget's link to one event: open the shop at that event
-        $event = isset($_GET['evx_event']) ? sanitize_text_field(wp_unslash($_GET['evx_event'])) : '';
+        // A widget's link to one event (?evx_event=), else the event of the shortcode or block: open the shop at that event
+        $linked = isset($_GET['evx_event']) ? sanitize_text_field(wp_unslash($_GET['evx_event'])) : '';
+        $event = EventVOX_Settings::is_uuid($linked) ? $linked : trim((string) $event);
         if (EventVOX_Settings::is_uuid($event)) {
             return EventVOX_Settings::app_link('shop/buy', ['t' => $tenant, 'event' => strtolower($event)]);
         }
@@ -62,7 +64,7 @@ class EventVOX_Embeds
 
     public static function render($kind, array $args = [])
     {
-        $src = self::src($kind);
+        $src = self::src($kind, $kind === 'webshop' ? (string) ($args['event'] ?? '') : '');
         if ($src === null) {
             return self::setup_hint();
         }
