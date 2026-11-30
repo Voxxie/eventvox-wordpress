@@ -114,8 +114,10 @@ class EventVOX_Widget_Events extends EventVOX_Widget
     {
         return [
             'title' => [__('Titel', 'eventvox'), __('Komende events', 'eventvox'), 'text'],
+            'event' => [__('Alleen dit evenement', 'eventvox'), '', 'event'],
             'limit' => [__('Aantal events', 'eventvox'), 5, 'number'],
             'button' => [__('Tekst van de knop', 'eventvox'), __('Naar de webshop', 'eventvox'), 'text'],
+            'empty' => [__('Tekst als er niets te koop is (leeg: standaard)', 'eventvox'), '', 'text'],
         ];
     }
 

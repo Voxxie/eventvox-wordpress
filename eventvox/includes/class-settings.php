@@ -130,6 +130,20 @@ class EventVOX_Settings
         return $from_page !== '' ? $from_page : self::bron($set);
     }
 
+    /**
+     * The event ID (uuid) in what someone typed: the ID itself, or a pasted shop link with ?event= (or ?evx_event=);
+     * '' when there is none (a placeholder such as "..." or the event's name)
+     */
+    public static function event_id($value)
+    {
+        $value = trim((string) $value);
+        $uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+        if (preg_match('/(?:^|[?&])(?:evx_)?event=(' . $uuid . ')/i', $value, $m) || preg_match('/^(' . $uuid . ')$/i', $value, $m)) {
+            return strtolower($m[1]);
+        }
+        return '';
+    }
+
     /** The organisation ID, or '' when it is not (properly) set */
     public static function tenant()
     {

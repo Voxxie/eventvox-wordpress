@@ -33,18 +33,24 @@ Shortcodes:
   op de eventpagina bij Delen)
 * `[eventvox_aanbod]`, met `event="<ID van het event>"` (alleen dat event, bijvoorbeeld op de pagina van dat evenement),
   `producten="nee"` (zonder producten), `aantal="5"` (events) en `knop="Kaarten kopen"`
-* `[eventvox_events aantal="5" knop="Naar de webshop"]`
+* `[eventvox_events aantal="5" knop="Naar de webshop"]`, met `leeg="Kaartverkoop start 1 juli"` (de tekst als er niets
+  te koop is) en `event="<ID van het event>"` (alleen dat event; meer kan met komma's)
 * `bron="<code>"` bij `[eventvox_webshop]`, `[eventvox_aanbod]` en `[eventvox_events]` (ook in die blokken): bestellingen
   via deze pagina tellen in EventVOX bij die bron (Rapportages > Herkomst; de bron maak je bij Delen op de eventpagina).
   `?bron=` in het adres van de pagina gaat voor.
 * `[eventvox_pickup_rondes aantal="5" knop="Aanmelden"]`
-* `[eventvox_vrijwilliger_worden tekst="..." knop="Word vrijwilliger"]`
+* `[eventvox_vrijwilliger_worden tekst="..." knop="Word vrijwilliger"]`, met `intro="nee"` voor alleen de knop
 * `[eventvox_knop tekst="Kaarten kopen"]`: één knop naar de webshop, in de knopstijl van je thema (zoals een gewone
   WordPress-knop), met `event="<ID van het event>"` naar één evenement en `bron="<code>"`. De knop gaat naar je eigen
   webshoppagina (Instellingen > EventVOX), anders naar de webshop van EventVOX in de stijl van je site.
 * `stijl="nee"` bij de lijsten en de knop: een link rechtstreeks naar EventVOX zonder de stijl van je site.
 * `[eventvox_sponsoren]`, met `pakketten="goud,platinum"` (alleen die pakketten), `groeperen="nee"` (één raster zonder
-  kopjes), `namen="ja"` (naam onder het logo) en `jaar="2026"` (een ander jaar dan dit)
+  kopjes), `namen="ja"` (naam onder het logo), `jaar="2026"` (een ander jaar dan dit), `aantal="12"` (hoogstens zoveel,
+  de hoogste pakketten eerst, bijvoorbeeld een korte selectie op de homepage) en `alleen_logos="ja"` (alleen sponsoren
+  met een logo)
+* `event="..."` is overal het ID van het event: in EventVOX op de eventpagina bij Delen (een lange code als
+  `3f2a1b4c-…`). Een geplakte link naar de webshop van dat event werkt ook. Iets anders (een naam, een voorbeeldtekst)
+  wordt genegeerd; ben je ingelogd als beheerder, dan zie je daar een melding over.
 
 == Installation ==
 
@@ -69,6 +75,12 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Sponsoren: `aantal="12"` en `alleen_logos="ja"` (ook in het blok), voor een korte selectie op de homepage.
+* Komende events: `leeg="..."` voor een eigen tekst als er niets te koop is, en `event="..."` voor alleen dat event (ook
+  in het blok en de widget).
+* Vrijwilliger worden: `intro="nee"` (in het blok: Tekst tonen uit) voor alleen de knop.
+* `event="..."` accepteert ook een geplakte link naar de webshop van het event; een onbekende waarde geeft de
+  beheerder een melding in plaats van stil genegeerd te worden.
 * Nieuw: EventVOX knop, als blok en shortcode `[eventvox_knop]`. Eén knop naar de webshop of naar één evenement, in de
   knopstijl van je thema.
 * Links die rechtstreeks naar EventVOX gaan (Aanbod, Komende events, Pick-Up rondes, Vrijwilliger worden en de knop,

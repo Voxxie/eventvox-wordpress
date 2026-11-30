@@ -73,7 +73,7 @@ class EventVOX_Embeds
         }
         // A widget's link to one event (?evx_event=), else the event of the shortcode or block: open the shop at that event
         $linked = isset($_GET['evx_event']) ? sanitize_text_field(wp_unslash($_GET['evx_event'])) : '';
-        $event = EventVOX_Settings::is_uuid($linked) ? $linked : trim((string) $event);
+        $event = EventVOX_Settings::is_uuid($linked) ? $linked : EventVOX_Settings::event_id($event);
         // Herkomst: the source's code goes along, the shop keeps it for the order
         $bron = EventVOX_Settings::link_bron($bron);
         $extra = ($bron !== '' ? ['bron' => $bron] : []) + $return;
