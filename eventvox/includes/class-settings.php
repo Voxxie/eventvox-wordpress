@@ -27,6 +27,8 @@ class EventVOX_Settings
         'style_font' => '',
         'style_font_url' => '',
         'style_radius' => '',
+        // The text size in px (12-24); '' from the theme
+        'style_size' => '',
         // Short notes on the site for a logged-in site manager (an event not found, an ID that is no ID, ...); visitors
         // never see them
         'admin_notices' => true,
@@ -237,6 +239,8 @@ class EventVOX_Settings
         $out['style_font_url'] = $font_url !== '' && (wp_parse_url($font_url, PHP_URL_SCHEME) === 'https' || self::is_local($font_url)) ? $font_url : '';
         $radius = (string) ($input['style_radius'] ?? '');
         $out['style_radius'] = array_key_exists($radius, EventVOX_Style::RADII) ? $radius : '';
+        $size = trim((string) ($input['style_size'] ?? ''));
+        $out['style_size'] = $size === '' ? '' : (string) max(EventVOX_Style::MIN_SIZE, min(EventVOX_Style::MAX_SIZE, (int) $size));
 
         $out['admin_notices'] = !empty($input['admin_notices']);
 
@@ -387,9 +391,13 @@ class EventVOX_Settings
         if (isset($theme['r'])) {
             $found[] = esc_html(sprintf(__('hoeken %d px', 'eventvox'), $theme['r']));
         }
+        if (isset($theme['z'])) {
+            /* translators: %d: text size in px */
+            $found[] = esc_html(sprintf(__('tekst %d px', 'eventvox'), $theme['z']));
+        }
         ?>
         <h2><?php esc_html_e('Uiterlijk', 'eventvox'); ?></h2>
-        <p><?php esc_html_e('De webshop, de vrijwilligerspagina en het Pick-Up formulier in de stijl van deze site: de kleuren, het lettertype en de hoeken. In het kader schijnt de achtergrond van je site door. Ook een link of knop die rechtstreeks naar EventVOX gaat (zonder eigen pagina hierboven) krijgt deze stijl mee. Per blok of shortcode kun je de stijl weglaten (stijl="nee").', 'eventvox'); ?></p>
+        <p><?php esc_html_e('De webshop, de vrijwilligerspagina en het Pick-Up formulier in de stijl van deze site: de kleuren, het lettertype, de tekstgrootte en de hoeken. In het kader schijnt de achtergrond van je site door. Ook een link of knop die rechtstreeks naar EventVOX gaat (zonder eigen pagina hierboven) krijgt deze stijl mee. Per blok of shortcode kun je de stijl weglaten (stijl="nee").', 'eventvox'); ?></p>
         <table class="form-table" role="presentation">
             <tr>
                 <th scope="row"><?php esc_html_e('Stijl', 'eventvox'); ?></th>
@@ -425,6 +433,11 @@ class EventVOX_Settings
                         <option value="<?php echo esc_attr($value); ?>" <?php selected($s['style_radius'], $value); ?>><?php echo esc_html($label); ?></option>
                     <?php endforeach; ?>
                 </select></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="eventvox-style_size"><?php esc_html_e('Tekstgrootte', 'eventvox'); ?></label></th>
+                <td><input type="number" class="small-text" min="<?php echo (int) EventVOX_Style::MIN_SIZE; ?>" max="<?php echo (int) EventVOX_Style::MAX_SIZE; ?>" id="eventvox-style_size" name="<?php echo $field('style_size'); ?>" value="<?php echo esc_attr($s['style_size']); ?>" placeholder="<?php echo esc_attr(isset($theme['z']) ? (string) $theme['z'] : '16'); ?>"> px
+                    <p class="description"><?php esc_html_e('De grootte van de gewone tekst, bijvoorbeeld 14 (klein), 16 (normaal) of 18 (groot); knoppen, velden en kopjes groeien mee. Leeg: uit het thema (anders die van EventVOX, 14 px).', 'eventvox'); ?></p></td>
             </tr>
         </table>
         <?php

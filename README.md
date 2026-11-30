@@ -59,7 +59,7 @@ geeft leeg (dus alle events) en voor een beheerder een melding (`EventVOX_Lists:
 ## Stijl van de site
 
 `includes/class-style.php` (`EventVOX_Style`) geeft de iframes van de webshop, de vrijwilligerspagina en het Pick-Up
-formulier `?stijl=<json>` mee: `{ a: accent, t: tekst, b: achtergrond, f: lettertype, u: lettertypebestand, r: hoeken px }`.
+formulier `?stijl=<json>` mee: `{ a: accent, t: tekst, b: achtergrond, f: lettertype, u: lettertypebestand, r: hoeken px, z: tekstgrootte px }`.
 EventVOX (`js/site-style.js` in eventvox-frontend) controleert en past dat toe; in het kader schijnt de site door.
 
 - **Instellingen > EventVOX > Uiterlijk** (`style_mode`): `theme` (standaard; uit `wp_get_global_settings()` /
@@ -70,6 +70,9 @@ EventVOX (`js/site-style.js` in eventvox-frontend) controleert en past dat toe; 
 - **Lettertype van het thema**: browsers laden een lettertype van een andere site alleen met CORS. De plugin levert
   het daarom zelf: `/?eventvox_font=<pad in het thema>` met `Access-Control-Allow-Origin: *`, alleen .woff2/.woff/.ttf/.otf
   binnen de map van het (hoofd)thema (`realpath`), anders 404.
+- **Tekstgrootte** (`z`, 12-24 px): `style_size`, anders uit het thema (`styles.typography.fontSize`, een preset uit
+  `settings.typography.fontSizes`; meeschalend (`fluid` of `clamp()`): het midden van klein en groot,
+  `EventVOX_Style::px()`). EventVOX schaalt de pagina in het kader zo dat de gewone tekst die grootte krijgt.
 - **Per blok**: `site_style` (standaard aan) in de blokken webshop, vrijwilligers en Pick-Up; shortcode `stijl="nee"`.
 - **Links rechtstreeks naar EventVOX** (geen eigen pagina gekozen; Aanbod, Komende events, Pick-Up rondes, Vrijwilliger
   worden, Knop): ook `?stijl=` (`EventVOX_Lists::styled`; daar zonder kader, dus met de achtergrond van de site), naar

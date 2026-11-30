@@ -1,7 +1,8 @@
 <?php
 /**
  * The style of this site for the EventVOX pages in a frame (the webshop, the volunteer page, the Pick-Up form): they
- * get it as ?stijl=<json> { a: accent, t: text, b: background, f: font name, u: font file, r: corner radius px }
+ * get it as ?stijl=<json> { a: accent, t: text, b: background, f: font name, u: font file, r: corner radius px,
+ * z: text size px }
  * (EventVOX's js/site-style.js checks and applies it; in a frame the page's background goes, so the site shows through).
  *
  * Instellingen > EventVOX > Uiterlijk: automatically from the theme (block themes: theme.json, the button colour, the
@@ -21,6 +22,9 @@ class EventVOX_Style
     const MODES = ['theme', 'custom', 'off'];
     const RADII = ['' => null, 'square' => 0, 'slight' => 6, 'round' => 16];
     const FONT_TYPES = ['woff2' => 'font/woff2', 'woff' => 'font/woff', 'ttf' => 'font/ttf', 'otf' => 'font/otf'];
+    // The text size EventVOX accepts (z, px)
+    const MIN_SIZE = 12;
+    const MAX_SIZE = 24;
 
     public static function init()
     {
@@ -55,6 +59,10 @@ class EventVOX_Style
         $radius = (string) EventVOX_Settings::get('style_radius');
         if ($radius !== '' && array_key_exists($radius, self::RADII)) {
             $style['r'] = self::RADII[$radius];
+        }
+        $size = (int) EventVOX_Settings::get('style_size');
+        if ($size >= self::MIN_SIZE && $size <= self::MAX_SIZE) {
+            $style['z'] = $size;
         }
         return $style ?: null;
     }
@@ -110,6 +118,12 @@ class EventVOX_Style
                 }
             }
         }
+        // The body text's size: a preset (var(--wp--preset--font-size--medium)) or a value; fluid (it grows with the
+        // screen, e.g. 18px on a phone to 22px on a wide screen) the middle of its smallest and largest
+        $size = self::px(self::resolve_size($styles['typography']['fontSize'] ?? '', $settings));
+        if ($size !== null) {
+            $style['z'] = $size;
+        }
         $radius = (string) ($styles['elements']['button']['border']['radius'] ?? '');
         if (preg_match('/^(\d+(?:\.\d+)?)(px|rem|em)$/', $radius, $m)) {
             $style['r'] = (int) min(32, round((float) $m[1] * ($m[2] === 'px' ? 1 : 16)));
@@ -125,6 +139,56 @@ class EventVOX_Style
             return self::palette($settings, [$m[1]]);
         }
         return $value;
+    }
+
+    /** A font size preset (var(--wp--preset--font-size--slug)) as its size from the theme; fluid: clamp(min, , max) */
+    private static function resolve_size($value, array $settings)
+    {
+        $value = is_string($value) ? trim($value) : '';
+        if (!preg_match('/^var\(--wp--preset--font-size--([a-z0-9-]+)\)$/', $value, $m)) {
+            return $value;
+        }
+        foreach (['theme', 'custom', 'default'] as $origin) {
+            foreach (($settings['typography']['fontSizes'][$origin] ?? []) as $entry) {
+                if (($entry['slug'] ?? '') === $m[1]) {
+                    $fluid = $entry['fluid'] ?? null;
+                    return is_array($fluid) && !empty($fluid['min']) && !empty($fluid['max'])
+                        ? 'clamp(' . $fluid['min'] . ', 0, ' . $fluid['max'] . ')' : (string) ($entry['size'] ?? '');
+                }
+            }
+        }
+        return '';
+    }
+
+    /**
+     * A CSS size (18px, 1.125rem; clamp(1rem, …, 1.375rem): the middle of its smallest and largest) as whole px within
+     * the bounds, or null
+     */
+    public static function px($value)
+    {
+        $value = trim((string) $value);
+        if (preg_match('/^clamp\((.*)\)$/i', $value, $m)) {
+            $parts = array_map('trim', explode(',', $m[1]));
+            $low = self::plain_px((string) reset($parts));
+            $high = self::plain_px((string) end($parts));
+            $px = $low !== null && $high !== null ? ($low + $high) / 2 : ($high ?? $low);
+        } else {
+            $px = self::plain_px($value);
+        }
+        if ($px === null) {
+            return null;
+        }
+        $px = (int) round($px);
+        return $px >= self::MIN_SIZE && $px <= self::MAX_SIZE ? $px : null;
+    }
+
+    /** 18px, 1.125rem or 1.125em as px (rem and em at 16), else null */
+    private static function plain_px($value)
+    {
+        if (!preg_match('/^(\d+(?:\.\d+)?)(px|rem|em)$/i', trim($value), $m)) {
+            return null;
+        }
+        return (float) $m[1] * (strtolower($m[2]) === 'px' ? 1 : 16);
     }
 
     /** The first colour of the palette with one of these slugs, or '' */
