@@ -15,7 +15,9 @@ class EventVOX_Blocks
     private static function blocks()
     {
         $height = function ($default) {
-            return ['height' => ['type' => 'number', 'default' => $default, 'label' => __('Starthoogte (px)', 'eventvox')]];
+            return ['height' => ['type' => 'number', 'default' => $default, 'label' => __('Starthoogte (px)', 'eventvox')],
+                // The style of this site (Instellingen > EventVOX > Uiterlijk) on the page in the frame, on by default
+                'site_style' => ['type' => 'boolean', 'default' => true, 'label' => __('Stijl van de site toepassen', 'eventvox')]];
         };
         $limit = ['limit' => ['type' => 'number', 'default' => 5, 'label' => __('Aantal', 'eventvox')]];
         $button = ['button' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van de knop (leeg: standaard)', 'eventvox')]];

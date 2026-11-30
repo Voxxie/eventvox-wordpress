@@ -65,6 +65,9 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Nieuw: de webshop, de vrijwilligerspagina en het Pick-Up formulier in de stijl van je site (Instellingen > EventVOX >
+  Uiterlijk): de kleuren, het lettertype en de hoeken, automatisch uit het thema of zelf gekozen, en een doorzichtige
+  achtergrond zodat je site doorschijnt. Per blok uit te zetten (Stijl van de site toepassen), of met `stijl="nee"`.
 * Logt een bezoeker in de webshop op je site in met Google of Apple, dan opent de webshop los (Google en Apple werken
   niet in een kader). Die toont nu bovenaan *Terug naar <je site>*, naar de pagina waar de webshop op stond.
 

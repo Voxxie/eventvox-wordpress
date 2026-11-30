@@ -29,6 +29,7 @@ define('EVENTVOX_URL', plugin_dir_url(__FILE__));
 
 require_once EVENTVOX_DIR . 'includes/class-settings.php';
 require_once EVENTVOX_DIR . 'includes/class-api.php';
+require_once EVENTVOX_DIR . 'includes/class-style.php';
 require_once EVENTVOX_DIR . 'includes/class-embeds.php';
 require_once EVENTVOX_DIR . 'includes/class-lists.php';
 require_once EVENTVOX_DIR . 'includes/class-widgets.php';
@@ -36,6 +37,7 @@ require_once EVENTVOX_DIR . 'includes/class-blocks.php';
 require_once EVENTVOX_DIR . 'includes/class-updater.php';
 
 EventVOX_Settings::init();
+EventVOX_Style::init();
 EventVOX_Embeds::init();
 EventVOX_Lists::init();
 EventVOX_Widgets::init();

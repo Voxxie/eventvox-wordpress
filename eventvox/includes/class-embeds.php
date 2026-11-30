@@ -9,6 +9,7 @@
  * [eventvox_webshop event="<uuid>"]     the shop of one event (EventVOX > event > Delen); ?evx_event= still wins
  * [eventvox_webshop bron="facebook"]    orders through this frame count for that source (EventVOX > Rapportages >
  *                                       Herkomst); ?bron= in the page address wins
+ * stijl="nee": without the style of this site (Instellingen > EventVOX > Uiterlijk; EventVOX_Style), on by default.
  * The webshop and the volunteer page get this page's address as ?terug=: when the shop has to leave the frame (Google
  * and Apple refuse to be framed) it shows "Terug naar <site>" with it.
  * [eventvox_vrijwilligers hoogte="700"] the volunteer sign-up page of the shop
@@ -32,8 +33,9 @@ class EventVOX_Embeds
         add_action('wp_enqueue_scripts', [__CLASS__, 'register_assets']);
         foreach (array_keys(self::KINDS) as $kind) {
             add_shortcode('eventvox_' . $kind, function ($atts) use ($kind) {
-                $atts = shortcode_atts(['hoogte' => self::KINDS[$kind]['height'], 'titel' => '', 'event' => '', 'bron' => ''], $atts, 'eventvox_' . $kind);
-                return self::render($kind, ['height' => $atts['hoogte'], 'title' => $atts['titel'], 'event' => $atts['event'], 'bron' => $atts['bron']]);
+                $atts = shortcode_atts(['hoogte' => self::KINDS[$kind]['height'], 'titel' => '', 'event' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_' . $kind);
+                return self::render($kind, ['height' => $atts['hoogte'], 'title' => $atts['titel'], 'event' => $atts['event'], 'bron' => $atts['bron'],
+                    'site_style' => !in_array(strtolower((string) $atts['stijl']), ['nee', 'no', '0', 'false', 'uit'], true)]);
             });
         }
     }
@@ -45,7 +47,15 @@ class EventVOX_Embeds
     }
 
     /** The address in the frame, or null without an organisation ID */
-    public static function src($kind, $event = '', $bron = '')
+    public static function src($kind, $event = '', $bron = '', $site_style = true)
+    {
+        $src = self::address($kind, $event, $bron);
+        // The style of this site (Instellingen > EventVOX > Uiterlijk), unless the block or shortcode leaves it out
+        $style = $src !== null && $site_style ? EventVOX_Style::param() : '';
+        return $style !== '' ? add_query_arg('stijl', rawurlencode($style), $src) : $src;
+    }
+
+    private static function address($kind, $event, $bron)
     {
         $tenant = EventVOX_Settings::tenant();
         if ($tenant === '') {
@@ -83,7 +93,8 @@ class EventVOX_Embeds
 
     public static function render($kind, array $args = [])
     {
-        $src = $kind === 'webshop' ? self::src($kind, (string) ($args['event'] ?? ''), (string) ($args['bron'] ?? '')) : self::src($kind);
+        $site_style = !array_key_exists('site_style', $args) || !empty($args['site_style']);
+        $src = $kind === 'webshop' ? self::src($kind, (string) ($args['event'] ?? ''), (string) ($args['bron'] ?? ''), $site_style) : self::src($kind, '', '', $site_style);
         if ($src === null) {
             return self::setup_hint();
         }
