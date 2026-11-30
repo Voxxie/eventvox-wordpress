@@ -19,6 +19,14 @@ class EventVOX_Settings
         'shop_page' => 0,
         'volunteer_page' => 0,
         'pickup_page' => 0,
+        // Uiterlijk (EventVOX_Style): theme (from the theme, own values win), custom (own values only) or off
+        'style_mode' => 'theme',
+        'style_accent' => '',
+        'style_text' => '',
+        'style_background' => '',
+        'style_font' => '',
+        'style_font_url' => '',
+        'style_radius' => '',
     ];
     // Former default addresses: saved by versions before 0.2 (they stored the default), cleared so the default above applies
     const OLD_DEFAULTS = [
@@ -187,6 +195,26 @@ class EventVOX_Settings
             $out[$key] = absint($input[$key] ?? 0);
         }
 
+        // Uiterlijk
+        $mode = (string) ($input['style_mode'] ?? 'theme');
+        $out['style_mode'] = in_array($mode, EventVOX_Style::MODES, true) ? $mode : 'theme';
+        foreach (['style_accent', 'style_text', 'style_background'] as $key) {
+            $value = trim((string) ($input[$key] ?? ''));
+            $out[$key] = EventVOX_Style::hex($value);
+            if ($value !== '' && $out[$key] === '') {
+                add_settings_error(self::OPTION, $key, __('Een kleur is een code als #1d4e89.', 'eventvox'));
+            }
+        }
+        $font = trim((string) ($input['style_font'] ?? ''));
+        $out['style_font'] = EventVOX_Style::font_name($font);
+        if ($font !== '' && $out['style_font'] === '') {
+            add_settings_error(self::OPTION, 'style_font', __('Een lettertype heeft alleen letters, cijfers, spaties en - _ \' in de naam.', 'eventvox'));
+        }
+        $font_url = esc_url_raw(trim((string) ($input['style_font_url'] ?? '')), ['https', 'http']);
+        $out['style_font_url'] = $font_url !== '' && (wp_parse_url($font_url, PHP_URL_SCHEME) === 'https' || self::is_local($font_url)) ? $font_url : '';
+        $radius = (string) ($input['style_radius'] ?? '');
+        $out['style_radius'] = array_key_exists($radius, EventVOX_Style::RADII) ? $radius : '';
+
         // Other organisation or address: what is cached belongs to the old one
         if ($out['tenant_uuid'] !== $old['tenant_uuid'] || ($out['api_url'] ?: self::DEFAULTS['api_url']) !== $old['api_url']) {
             EventVOX_API::flush();
@@ -261,6 +289,7 @@ class EventVOX_Settings
                         </tr>
                     <?php endforeach; ?>
                 </table>
+                <?php self::style_fields($s, $name); ?>
                 <details>
                     <summary><?php esc_html_e('Geavanceerd', 'eventvox'); ?></summary>
                     <table class="form-table" role="presentation">
@@ -301,6 +330,69 @@ class EventVOX_Settings
             <p class="description"><?php
                 printf(esc_html__('Versie %s. Nieuwe versies verschijnen bij Plugins zoals bij andere plugins.', 'eventvox'), esc_html(EVENTVOX_VERSION)); ?></p>
         </div>
+        <?php
+    }
+
+    /** Uiterlijk: where the style comes from, own values, and what the theme gives (EventVOX_Style) */
+    private static function style_fields(array $s, $name)
+    {
+        $theme = EventVOX_Style::from_theme();
+        $field = function ($key) use ($name) {
+            return esc_attr($name . '[' . $key . ']');
+        };
+        $found = [];
+        foreach (['a' => __('accent', 'eventvox'), 't' => __('tekst', 'eventvox'), 'b' => __('achtergrond', 'eventvox')] as $short => $label) {
+            if (!empty($theme[$short])) {
+                $found[] = '<span style="display:inline-block;width:.9em;height:.9em;border:1px solid #8c8f94;vertical-align:-.1em;background:' . esc_attr($theme[$short]) . '"></span> '
+                    . esc_html($label . ' ' . $theme[$short]);
+            }
+        }
+        if (!empty($theme['f'])) {
+            $found[] = esc_html(sprintf(__('lettertype %s', 'eventvox'), $theme['f']));
+        }
+        if (isset($theme['r'])) {
+            $found[] = esc_html(sprintf(__('hoeken %d px', 'eventvox'), $theme['r']));
+        }
+        ?>
+        <h2><?php esc_html_e('Uiterlijk', 'eventvox'); ?></h2>
+        <p><?php esc_html_e('De webshop, de vrijwilligerspagina en het Pick-Up formulier in de stijl van deze site: de kleuren, het lettertype en de hoeken. In het kader schijnt de achtergrond van je site door. Per blok of shortcode kun je de stijl weglaten (stijl="nee").', 'eventvox'); ?></p>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th scope="row"><?php esc_html_e('Stijl', 'eventvox'); ?></th>
+                <td><fieldset>
+                    <?php foreach (['theme' => __('Automatisch uit het thema (wat je hieronder invult gaat voor)', 'eventvox'),
+                        'custom' => __('Alleen wat ik hieronder invul', 'eventvox'),
+                        'off' => __('Uit: de stijl van EventVOX', 'eventvox')] as $mode => $label) : ?>
+                        <label style="display:block;margin-bottom:.25rem"><input type="radio" name="<?php echo $field('style_mode'); ?>" value="<?php echo esc_attr($mode); ?>" <?php checked($s['style_mode'], $mode); ?>> <?php echo esc_html($label); ?></label>
+                    <?php endforeach; ?>
+                    <p class="description"><?php
+                        echo $found ? esc_html__('Gevonden in het thema:', 'eventvox') . ' ' . implode(' · ', $found) // each part escaped above
+                            : esc_html__('Het thema geeft geen stijl door (een klassiek thema): vul hieronder zelf in wat je wilt.', 'eventvox'); ?></p>
+                </fieldset></td>
+            </tr>
+            <?php foreach (['style_accent' => __('Accentkleur (knoppen, links)', 'eventvox'), 'style_text' => __('Tekstkleur', 'eventvox'),
+                'style_background' => __('Achtergrond van de site', 'eventvox')] as $key => $label) : ?>
+                <tr>
+                    <th scope="row"><label for="eventvox-<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></label></th>
+                    <td><input type="text" class="code" size="9" maxlength="7" id="eventvox-<?php echo esc_attr($key); ?>" name="<?php echo $field($key); ?>" value="<?php echo esc_attr($s[$key]); ?>" placeholder="#1d4e89">
+                        <?php if ($key === 'style_background') : ?><p class="description"><?php esc_html_e('Alleen om te weten of je site donker is: dan houdt de webshop zijn eigen achtergrond, anders is die doorzichtig.', 'eventvox'); ?></p><?php endif; ?></td>
+                </tr>
+            <?php endforeach; ?>
+            <tr>
+                <th scope="row"><label for="eventvox-style_font"><?php esc_html_e('Lettertype', 'eventvox'); ?></label></th>
+                <td><input type="text" class="regular-text" id="eventvox-style_font" name="<?php echo $field('style_font'); ?>" value="<?php echo esc_attr($s['style_font']); ?>" placeholder="Manrope">
+                    <input type="url" class="regular-text code" id="eventvox-style_font_url" name="<?php echo $field('style_font_url'); ?>" value="<?php echo esc_attr($s['style_font_url']); ?>" placeholder="https://…/lettertype.woff2" aria-label="<?php esc_attr_e('Adres van het lettertypebestand', 'eventvox'); ?>">
+                    <p class="description"><?php esc_html_e('De naam, en eventueel het adres van het bestand (.woff2). Het lettertype van het thema levert de plugin zelf; een bestand elders laadt alleen als die site dat toestaat.', 'eventvox'); ?></p></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="eventvox-style_radius"><?php esc_html_e('Hoeken', 'eventvox'); ?></label></th>
+                <td><select id="eventvox-style_radius" name="<?php echo $field('style_radius'); ?>">
+                    <?php foreach (['' => __('Uit het thema', 'eventvox'), 'square' => __('Recht', 'eventvox'), 'slight' => __('Licht afgerond', 'eventvox'), 'round' => __('Rond', 'eventvox')] as $value => $label) : ?>
+                        <option value="<?php echo esc_attr($value); ?>" <?php selected($s['style_radius'], $value); ?>><?php echo esc_html($label); ?></option>
+                    <?php endforeach; ?>
+                </select></td>
+            </tr>
+        </table>
         <?php
     }
 

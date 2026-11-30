@@ -32,6 +32,22 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 - Blokken zonder build-stap: de server tekent ze (`render_callback`); `assets/blocks.js` geeft alleen de voorvertoning
   en de instellingen in de editor.
 
+## Stijl van de site
+
+`includes/class-style.php` (`EventVOX_Style`) geeft de iframes van de webshop, de vrijwilligerspagina en het Pick-Up
+formulier `?stijl=<json>` mee: `{ a: accent, t: tekst, b: achtergrond, f: lettertype, u: lettertypebestand, r: hoeken px }`.
+EventVOX (`js/site-style.js` in eventvox-frontend) controleert en past dat toe; in het kader schijnt de site door.
+
+- **Instellingen > EventVOX > Uiterlijk** (`style_mode`): `theme` (standaard; uit `wp_get_global_settings()` /
+  `wp_get_global_styles()`: de knopkleur (anders de linkkleur of de palette-kleur primary/accent), tekst en
+  achtergrond, het lettertype van de body met het eerste bestand, de afronding van knoppen), met eigen waarden die
+  voorgaan (`style_accent`, `style_text`, `style_background`, `style_font`, `style_font_url`, `style_radius`);
+  `custom` (alleen de eigen waarden) of `off`. Een klassiek thema geeft niets door: dan eigen waarden.
+- **Lettertype van het thema**: browsers laden een lettertype van een andere site alleen met CORS. De plugin levert
+  het daarom zelf: `/?eventvox_font=<pad in het thema>` met `Access-Control-Allow-Origin: *`, alleen .woff2/.woff/.ttf/.otf
+  binnen de map van het (hoofd)thema (`realpath`), anders 404.
+- **Per blok**: `site_style` (standaard aan) in de blokken webshop, vrijwilligers en Pick-Up; shortcode `stijl="nee"`.
+
 ## Updates via GitHub Releases
 
 WordPress kijkt standaard alleen op wordpress.org. Deze plugin doet het via GitHub:
