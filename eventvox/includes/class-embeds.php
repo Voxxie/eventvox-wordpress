@@ -84,7 +84,7 @@ class EventVOX_Embeds
     }
 
     /** The address of the page being shown (its permalink; else the home page), '' when there is none */
-    private static function page_url()
+    public static function page_url()
     {
         $id = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
         $url = $id && is_singular() ? get_permalink($id) : home_url('/');

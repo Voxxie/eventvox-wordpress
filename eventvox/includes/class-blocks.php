@@ -21,6 +21,9 @@ class EventVOX_Blocks
         };
         $limit = ['limit' => ['type' => 'number', 'default' => 5, 'label' => __('Aantal', 'eventvox')]];
         $button = ['button' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van de knop (leeg: standaard)', 'eventvox')]];
+        // A link straight to EventVOX (no page of this site set) gets the style of this site, on by default
+        $link_style = ['site_style' => ['type' => 'boolean', 'default' => true, 'label' => __('Stijl van de site meegeven (link naar EventVOX)', 'eventvox')]];
+        $bron = ['bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]];
         return [
             'webshop' => [__('EventVOX webshop', 'eventvox'), __('De webshop in een iframe die meegroeit met de inhoud.', 'eventvox'), 'cart',
                 $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true], 'bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
@@ -33,14 +36,14 @@ class EventVOX_Blocks
                 [
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
                     'products' => ['type' => 'boolean', 'default' => true, 'label' => __('Producten tonen', 'eventvox')],
-                ] + $limit + $button + ['bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
+                ] + $limit + $button + $bron + $link_style,
                 function ($a) { return EventVOX_Lists::offer(['products' => !empty($a['products']) ? 'ja' : 'nee'] + $a); }],
             'events' => [__('EventVOX komende events', 'eventvox'), __('De komende events uit de webshop.', 'eventvox'), 'calendar-alt',
-                $limit + $button + ['bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]], function ($a) { return EventVOX_Lists::events($a); }],
+                $limit + $button + $bron + $link_style, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
-                $limit + $button, function ($a) { return EventVOX_Lists::pickups($a); }],
+                $limit + $button + $link_style, function ($a) { return EventVOX_Lists::pickups($a); }],
             'vrijwilliger-worden' => [__('EventVOX vrijwilliger worden', 'eventvox'), __('Een oproep om vrijwilliger te worden.', 'eventvox'), 'heart',
-                ['text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst (leeg: de tekst uit EventVOX)', 'eventvox'), 'multiline' => true]] + $button,
+                ['text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst (leeg: de tekst uit EventVOX)', 'eventvox'), 'multiline' => true]] + $button + $link_style,
                 function ($a) { return EventVOX_Lists::volunteer($a); }],
             'sponsoren' => [__('EventVOX sponsoren', 'eventvox'), __('De logo\'s van je sponsoren van dit jaar, per pakket, met een link naar hun site.', 'eventvox'), 'awards',
                 [
@@ -50,6 +53,12 @@ class EventVOX_Blocks
                     'year' => ['type' => 'number', 'default' => 0, 'label' => __('Jaar (0: dit jaar)', 'eventvox')],
                 ],
                 function ($a) { return EventVOX_Lists::sponsors($a); }],
+            'knop' => [__('EventVOX knop', 'eventvox'), __('Een knop naar de webshop of naar één evenement, in de knopstijl van je thema.', 'eventvox'), 'button',
+                [
+                    'text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst (leeg: Kaarten kopen)', 'eventvox')],
+                    'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
+                ] + $bron + $link_style,
+                function ($a) { return EventVOX_Lists::knop($a); }],
         ];
     }
 

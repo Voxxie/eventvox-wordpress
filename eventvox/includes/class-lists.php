@@ -17,8 +17,14 @@
  *                                                         the active sponsors of the year (EventVOX > Sponsoring): logos
  *                                                         linking to their sites, grouped by package, highest first
  *
+ * [eventvox_knop tekst="Kaarten kopen" event="" bron=""]  one button to the shop (or to one event), in the theme's own
+ *                                                         button style (the markup of the core Buttons block)
+ *
  * bron="<code>": the links to the shop carry that source's code (herkomst, EventVOX > Rapportages > Herkomst); ?bron= in
  * the address of the page wins (EventVOX_Settings::link_bron).
+ * stijl="nee": a link straight to EventVOX (no page of this site set) without the style of this site
+ * (Instellingen > EventVOX > Uiterlijk); on by default, so EventVOX's page looks like this site. Such a link also
+ * carries this page as ?terug=, for "Terug naar <site>" in the shop.
  *
  * The same output in the widgets (class-widgets.php) and the blocks (class-blocks.php). Links go to the pages of this
  * site set in Instellingen > EventVOX, or else to EventVOX itself. Nothing to show: the shortcode shows nothing (for a
@@ -37,40 +43,58 @@ class EventVOX_Lists
     public static function init()
     {
         add_shortcode('eventvox_events', function ($atts) {
-            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => ''], $atts, 'eventvox_events');
-            return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron']]);
+            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_events');
+            return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true)]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
-            $atts = shortcode_atts(['event' => '', 'producten' => 'ja', 'aantal' => 5, 'knop' => '', 'bron' => ''], $atts, 'eventvox_aanbod');
-            return self::offer(['event' => $atts['event'], 'products' => $atts['producten'], 'limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron']]);
+            $atts = shortcode_atts(['event' => '', 'producten' => 'ja', 'aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_aanbod');
+            return self::offer(['event' => $atts['event'], 'products' => $atts['producten'], 'limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'],
+                'site_style' => self::yes($atts['stijl'], true)]);
         });
         add_shortcode('eventvox_pickup_rondes', function ($atts) {
-            $atts = shortcode_atts(['aantal' => 5, 'knop' => ''], $atts, 'eventvox_pickup_rondes');
-            return self::pickups(['limit' => $atts['aantal'], 'button' => $atts['knop']]);
+            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'stijl' => 'ja'], $atts, 'eventvox_pickup_rondes');
+            return self::pickups(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'site_style' => self::yes($atts['stijl'], true)]);
         });
         add_shortcode('eventvox_vrijwilliger_worden', function ($atts) {
-            $atts = shortcode_atts(['tekst' => '', 'knop' => ''], $atts, 'eventvox_vrijwilliger_worden');
-            return self::volunteer(['text' => $atts['tekst'], 'button' => $atts['knop']]);
+            $atts = shortcode_atts(['tekst' => '', 'knop' => '', 'stijl' => 'ja'], $atts, 'eventvox_vrijwilliger_worden');
+            return self::volunteer(['text' => $atts['tekst'], 'button' => $atts['knop'], 'site_style' => self::yes($atts['stijl'], true)]);
         });
         add_shortcode('eventvox_sponsoren', function ($atts) {
             $atts = shortcode_atts(['pakketten' => '', 'groeperen' => 'ja', 'namen' => 'nee', 'jaar' => ''], $atts, 'eventvox_sponsoren');
             return self::sponsors(['packages' => $atts['pakketten'], 'group' => $atts['groeperen'], 'names' => $atts['namen'], 'year' => $atts['jaar']]);
         });
+        add_shortcode('eventvox_knop', function ($atts) {
+            $atts = shortcode_atts(['tekst' => '', 'event' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_knop');
+            return self::knop(['text' => $atts['tekst'], 'event' => $atts['event'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true)]);
+        });
     }
 
     /**
      * To the shop page of this site with the event, or to the EventVOX shop itself; with the source's code (herkomst)
-     * when there is one: the page's webshop frame passes ?bron= on, the shop keeps it for the order
+     * when there is one: the page's webshop frame passes ?bron= on, the shop keeps it for the order. Straight to
+     * EventVOX: with this page for the way back (?terug=) and, unless $args says no, the style of this site (?stijl=).
      */
-    private static function shop_link($page, $tenant, $uuid, $bron, $path = 'shop/buy')
+    private static function shop_link($page, $tenant, $uuid, array $args, $path = 'shop/buy')
     {
-        $bron = EventVOX_Settings::link_bron($bron);
+        $bron = EventVOX_Settings::link_bron($args['bron'] ?? '');
         $extra = $bron !== '' ? ['bron' => $bron] : [];
         $event = $uuid !== '' ? ['evx_event' => $uuid] : [];
         if ($page) {
             return $event + $extra ? add_query_arg(array_map('rawurlencode', $event + $extra), $page) : $page;
         }
-        return EventVOX_Settings::app_link($path, ['t' => $tenant] + ($uuid !== '' ? ['event' => $uuid] : []) + $extra);
+        $back = EventVOX_Embeds::page_url();
+        return self::styled(EventVOX_Settings::app_link($path, ['t' => $tenant] + ($uuid !== '' ? ['event' => $uuid] : []) + $extra
+            + ($back !== '' ? ['terug' => $back] : [])), $args);
+    }
+
+    /** A link straight to EventVOX with ?stijl= (the style of this site), unless the block or shortcode leaves it out */
+    private static function styled($url, array $args)
+    {
+        if (array_key_exists('site_style', $args) && !self::yes($args['site_style'], true)) {
+            return $url;
+        }
+        $style = EventVOX_Style::param();
+        return $style !== '' ? add_query_arg('stijl', rawurlencode($style), $url) : $url;
     }
 
     private static function limit($value)
@@ -149,7 +173,7 @@ class EventVOX_Lists
         $items = '';
         foreach ($events as $event) {
             $uuid = (string) ($event['event_uuid'] ?? '');
-            $link = self::shop_link($page, $tenant, $uuid, $args['bron'] ?? '');
+            $link = self::shop_link($page, $tenant, $uuid, $args);
             $start = $event['startdatetime'] ?? null;
             $items .= '<li class="eventvox-item">'
                 . (!empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https'
@@ -163,7 +187,7 @@ class EventVOX_Lists
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
         return self::wrap('events', '<ul class="eventvox-list">' . $items . '</ul>'
-            . self::button(self::shop_link($page, $tenant, '', $args['bron'] ?? '', 'shop/'), $label));
+            . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label));
     }
 
     /**
@@ -306,7 +330,7 @@ class EventVOX_Lists
             $types = $event['ticket_types'] ?? [];
             $start = $event['startdatetime'] ?? null;
             $meta = array_filter([$start ? self::when($start, $event['enddatetime'] ?? null) : '', (string) ($event['location'] ?? '')]);
-            $link = self::shop_link($page, $tenant, $uuid, $args['bron'] ?? '');
+            $link = self::shop_link($page, $tenant, $uuid, $args);
             $buyable = array_filter($types, function ($t) { return !empty($t['can_buy']); });
             $content .= '<div class="eventvox-offer-event">'
                 . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>'
@@ -320,7 +344,7 @@ class EventVOX_Lists
             $content .= '<div class="eventvox-offer-event eventvox-offer-products">'
                 . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html__('Producten', 'eventvox') . '</span></p>'
                 . self::offer_list($products)
-                . ($buyable ? self::button(self::shop_link($page, $tenant, '', $args['bron'] ?? ''), $label) : '')
+                . ($buyable ? self::button(self::shop_link($page, $tenant, '', $args), $label) : '')
                 . '</div>';
         }
         if (!empty($answer['members_only'])) {
@@ -341,7 +365,7 @@ class EventVOX_Lists
         }
         $rounds = array_slice($answer['rounds'] ?? [], 0, self::limit($args['limit'] ?? 5));
         // Without a page of this site: the form on its own page (pickup-embed/, light; not the admin app's pickup-signup)
-        $link = EventVOX_Settings::page_link('pickup_page') ?: EventVOX_Settings::app_link('pickup-embed/', ['tenant' => $tenant]);
+        $link = EventVOX_Settings::page_link('pickup_page') ?: self::styled(EventVOX_Settings::app_link('pickup-embed/', ['tenant' => $tenant]), $args);
         if (!$rounds) {
             return self::wrap('pickup', '<p class="eventvox-empty">' . esc_html__('Er zijn op dit moment geen ophaalrondes met plaats. Kijk later nog eens.', 'eventvox') . '</p>');
         }
@@ -380,9 +404,35 @@ class EventVOX_Lists
             /* translators: %s: organisation name */
             $text = sprintf(__('Help je mee bij %s? Meld je aan als vrijwilliger.', 'eventvox'), $answer['name'] ?? '');
         }
-        $link = EventVOX_Settings::page_link('volunteer_page') ?: EventVOX_Settings::app_link('shop/volunteer', ['t' => $tenant]);
+        $back = EventVOX_Embeds::page_url();
+        $link = EventVOX_Settings::page_link('volunteer_page')
+            ?: self::styled(EventVOX_Settings::app_link('shop/volunteer', ['t' => $tenant] + ($back !== '' ? ['terug' => $back] : [])), $args);
         $label = trim((string) ($args['button'] ?? '')) ?: __('Word vrijwilliger', 'eventvox');
         return self::wrap('volunteer', '<div class="eventvox-intro">' . wpautop(esc_html($text)) . '</div>' . self::button($link, $label));
+    }
+
+    /**
+     * One button to the shop, or to one event: the markup of the core Buttons block, so the theme gives it its own
+     * button style (colours, font, corners)
+     */
+    public static function knop(array $args = [])
+    {
+        $tenant = EventVOX_Settings::tenant();
+        if ($tenant === '') {
+            return EventVOX_Embeds::setup_hint();
+        }
+        $uuid = strtolower(trim((string) ($args['event'] ?? '')));
+        $uuid = EventVOX_Settings::is_uuid($uuid) ? $uuid : '';
+        $link = self::shop_link(EventVOX_Settings::page_link('shop_page'), $tenant, $uuid, $args, $uuid !== '' ? 'shop/buy' : 'shop/');
+        $label = trim((string) ($args['text'] ?? '')) ?: __('Kaarten kopen', 'eventvox');
+        // Block themes load the core button styles only for blocks on the page
+        foreach (['wp-block-buttons', 'wp-block-button'] as $handle) {
+            if (wp_style_is($handle, 'registered')) {
+                wp_enqueue_style($handle);
+            }
+        }
+        return sprintf('<div class="wp-block-buttons eventvox-knop"><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="%s">%s</a></div></div>',
+            esc_url($link), esc_html($label));
     }
 
     /** A shortcode's "ja" / "nee", or a block's or widget's boolean */

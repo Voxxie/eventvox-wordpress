@@ -12,8 +12,8 @@
   includes. One class per part in `eventvox/includes/`:
   `class-settings.php` (Instellingen > EventVOX, option `eventvox_settings`), `class-style.php` (the site's style for
   the frames, `?stijl=`, and the theme's font served with CORS: `?eventvox_font=`), `class-api.php` (`EventVOX_API::get`,
-  server-side `wp_remote_get` with a transient cache), `class-embeds.php` (iframes), `class-lists.php` (the lists and
-  the sponsors, shared by shortcodes, widgets and blocks), `class-widgets.php`, `class-blocks.php`, `class-updater.php`.
+  server-side `wp_remote_get` with a transient cache), `class-embeds.php` (iframes), `class-lists.php` (the lists, the sponsors and
+  the button `[eventvox_knop]`, shared by shortcodes, widgets and blocks; links straight to EventVOX get `?stijl=`), `class-widgets.php`, `class-blocks.php`, `class-updater.php`.
 - `eventvox/assets/`: plain JS and CSS, no build step. `embed.js` resizes the frames (messages `{ source:
   'eventvox-shop', type: 'height' | 'top' }`, only from the frame itself and the EventVOX origin); `blocks.js`
   registers the blocks with `wp.element` calls, the server renders them (`render_callback`).
