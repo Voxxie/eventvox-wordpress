@@ -83,6 +83,8 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Tekstgrootte in de stijl van je site (Instellingen > EventVOX > Uiterlijk): de webshop, de vrijwilligerspagina en het
+  Pick-Up formulier krijgen de tekstgrootte van je thema (of die je zelf kiest), met knoppen, velden en kopjes erbij.
 * Instellingen > EventVOX > Meldingen voor beheerders: de korte meldingen op de site voor ingelogde beheerders (een
   evenement dat niet gevonden wordt, een ontbrekend organisatie-ID) uit te zetten. Bezoekers zien ze nooit.
 * `event_naam="..."`: het event op naam kiezen in plaats van met een ID, bij de knop, de webshop, Aanbod en Komende
