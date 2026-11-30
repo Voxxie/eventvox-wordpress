@@ -203,7 +203,7 @@ class EventVOX_Lists
             return '';
         }
         $found = self::events_named($name);
-        if (!$found && current_user_can('manage_options')) {
+        if (!$found && EventVOX_Settings::admin_notes()) {
             /* translators: %s: the start of the name */
             $note .= '<p class="eventvox-notice">' . esc_html(sprintf(__('EventVOX: geen evenement in de verkoop (of binnenkort) waarvan de naam begint met "%s". Bezoekers gaan naar de hele webshop.', 'eventvox'), $name)) . '</p>';
         }
@@ -214,7 +214,7 @@ class EventVOX_Lists
     private static function event_note($value)
     {
         $value = trim((string) $value);
-        if ($value === '' || !current_user_can('manage_options')) {
+        if ($value === '' || !EventVOX_Settings::admin_notes()) {
             return '';
         }
         foreach (array_filter(array_map('trim', explode(',', $value))) as $part) {
@@ -229,7 +229,7 @@ class EventVOX_Lists
     /** For a site manager only: why there is nothing (visitors see nothing) */
     private static function problem($error)
     {
-        if (!current_user_can('manage_options')) {
+        if (!EventVOX_Settings::admin_notes()) {
             return '';
         }
         $text = EventVOX_API::is_not_found($error)
@@ -508,7 +508,7 @@ class EventVOX_Lists
         }
         if (empty($answer['volunteer_signup'])) {
             // Signing up as a volunteer is off in EventVOX: no call to action that leads nowhere
-            return current_user_can('manage_options')
+            return EventVOX_Settings::admin_notes()
                 ? '<p class="eventvox-notice">' . esc_html__('EventVOX: aanmelden als vrijwilliger staat uit (Webshop > Extra).', 'eventvox') . '</p>'
                 : '';
         }
@@ -617,7 +617,7 @@ class EventVOX_Lists
             return is_array($sponsor) && ($sponsor['name'] ?? '') !== '' && (!$only || isset($only[(string) ($sponsor['package'] ?? '0')]));
         }));
         if (!$sponsors) {
-            $note = current_user_can('manage_options')
+            $note = EventVOX_Settings::admin_notes()
                 /* translators: %d: year */
                 ? ' ' . sprintf(__('(Beheerder: EventVOX toont de sponsoren die voor %d op actief staan, bij Sponsoring.)', 'eventvox'), $year ?: (int) wp_date('Y'))
                 : '';
