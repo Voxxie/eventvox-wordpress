@@ -48,6 +48,13 @@ Shortcodes:
   kopjes), `namen="ja"` (naam onder het logo), `jaar="2026"` (een ander jaar dan dit), `aantal="12"` (hoogstens zoveel,
   de hoogste pakketten eerst, bijvoorbeeld een korte selectie op de homepage) en `alleen_logos="ja"` (alleen sponsoren
   met een logo)
+* `leeg="..."` bij `[eventvox_pickup_rondes]`, `[eventvox_events]`, `[eventvox_aanbod]` en `[eventvox_sponsoren]`: je eigen
+  tekst als er niets is. `leeg=""` toont dan helemaal niets (geen vak met een melding), handig op de homepage of in een
+  zijbalk. In de blokken: **Niets tonen als het leeg is**.
+* `event_naam="Creatieve"` in plaats van een ID (knop, webshop, Aanbod, Komende events): het eerstvolgende event waarvan
+  de naam zo begint (hoofdletters maken niet uit) en dat te koop is of binnenkort in de verkoop komt. Zo hoef je niet elk
+  jaar een nieuw ID in te vullen. Bij Komende events: alle events die zo beginnen. Niets gevonden: de hele webshop (of de
+  tekst voor leeg); alleen een ingelogde beheerder ziet een melding.
 * `event="..."` is overal het ID van het event: in EventVOX op de eventpagina bij Delen (een lange code als
   `3f2a1b4c-…`). Een geplakte link naar de webshop van dat event werkt ook. Iets anders (een naam, een voorbeeldtekst)
   wordt genegeerd; ben je ingelogd als beheerder, dan zie je daar een melding over.
@@ -75,6 +82,10 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* `event_naam="..."`: het event op naam kiezen in plaats van met een ID, bij de knop, de webshop, Aanbod en Komende
+  events (ook in de blokken).
+* `leeg="..."` op alle lijsten (Pick-Up rondes, Komende events, Aanbod, Sponsoren), en `leeg=""` om niets te tonen als
+  er niets is; in de blokken de schakelaar Niets tonen als het leeg is.
 * Sponsoren: `aantal="12"` en `alleen_logos="ja"` (ook in het blok), voor een korte selectie op de homepage.
 * Komende events: `leeg="..."` voor een eigen tekst als er niets te koop is, en `event="..."` voor alleen dat event (ook
   in het blok en de widget).

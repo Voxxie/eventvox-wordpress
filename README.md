@@ -33,7 +33,18 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 - Blokken zonder build-stap: de server tekent ze (`render_callback`); `assets/blocks.js` geeft alleen de voorvertoning
   en de instellingen in de editor.
 
+## Niets te tonen
+
+De lijsten (Pick-Up rondes, Komende events, Aanbod, Sponsoren) tonen zonder inhoud een standaardtekst
+(`EventVOX_Lists::nothing`). `leeg="Tekst"` vervangt die; `leeg=""` (aanwezig en leeg, `hide_empty`) geeft een lege
+string, dus geen omhulsel en geen melding. Blokken: `empty` en `hide_empty`.
+
 ## Het ID van een event
+
+`event_naam=` (knop, webshop, aanbod, komende events; blokken `event_name`): `EventVOX_Lists::events_named()` zoekt in
+`GET /public/shop/{tenant}/events?limit=50` (wat de webshop toont, op datum) de events waarvan de naam zo begint
+(`mb_stripos === 0`); `chosen_event()` neemt het eerste, tenzij `event=` een ID geeft (dat gaat voor). Niets gevonden:
+de hele webshop, voor een beheerder een melding.
 
 `event=` (webshop, aanbod, komende events, knop) is het ID van het event, zoals EventVOX het bij Delen toont.
 `EventVOX_Settings::event_id()` haalt het ook uit een geplakte webshoplink (`?event=` of `?evx_event=`); iets anders

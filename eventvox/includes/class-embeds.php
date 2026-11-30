@@ -9,6 +9,8 @@
  * [eventvox_webshop event="<uuid>"]     the shop of one event (EventVOX > event > Delen); ?evx_event= still wins
  * [eventvox_webshop bron="facebook"]    orders through this frame count for that source (EventVOX > Rapportages >
  *                                       Herkomst); ?bron= in the page address wins
+ * [eventvox_webshop event_naam="Creatieve"] the shop at the soonest event whose name begins with that (no ID to change
+ *                                       every year); nothing found: the whole shop
  * stijl="nee": without the style of this site (Instellingen > EventVOX > Uiterlijk; EventVOX_Style), on by default.
  * The webshop and the volunteer page get this page's address as ?terug=: when the shop has to leave the frame (Google
  * and Apple refuse to be framed) it shows "Terug naar <site>" with it.
@@ -33,8 +35,8 @@ class EventVOX_Embeds
         add_action('wp_enqueue_scripts', [__CLASS__, 'register_assets']);
         foreach (array_keys(self::KINDS) as $kind) {
             add_shortcode('eventvox_' . $kind, function ($atts) use ($kind) {
-                $atts = shortcode_atts(['hoogte' => self::KINDS[$kind]['height'], 'titel' => '', 'event' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_' . $kind);
-                return self::render($kind, ['height' => $atts['hoogte'], 'title' => $atts['titel'], 'event' => $atts['event'], 'bron' => $atts['bron'],
+                $atts = shortcode_atts(['hoogte' => self::KINDS[$kind]['height'], 'titel' => '', 'event' => '', 'event_naam' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_' . $kind);
+                return self::render($kind, ['height' => $atts['hoogte'], 'title' => $atts['titel'], 'event' => $atts['event'], 'event_name' => $atts['event_naam'], 'bron' => $atts['bron'],
                     'site_style' => !in_array(strtolower((string) $atts['stijl']), ['nee', 'no', '0', 'false', 'uit'], true)]);
             });
         }
@@ -94,7 +96,10 @@ class EventVOX_Embeds
     public static function render($kind, array $args = [])
     {
         $site_style = !array_key_exists('site_style', $args) || !empty($args['site_style']);
-        $src = $kind === 'webshop' ? self::src($kind, (string) ($args['event'] ?? ''), (string) ($args['bron'] ?? ''), $site_style) : self::src($kind, '', '', $site_style);
+        // The webshop at one event: event="<id>", or event_naam="..." (the soonest whose name begins with it)
+        $note = '';
+        $event = $kind === 'webshop' ? EventVOX_Lists::chosen_event($args, $note) : '';
+        $src = $kind === 'webshop' ? self::src($kind, $event, (string) ($args['bron'] ?? ''), $site_style) : self::src($kind, '', '', $site_style);
         if ($src === null) {
             return self::setup_hint();
         }
@@ -108,7 +113,7 @@ class EventVOX_Embeds
         $origin = self::origin(EventVOX_Settings::get('app_url'));
 
         wp_enqueue_script('eventvox-embed');
-        return sprintf(
+        return $note . sprintf(
             '<iframe class="eventvox-frame eventvox-frame-%1$s" src="%2$s" title="%3$s" data-eventvox-origin="%4$s" style="width: 100%%; min-height: %5$dpx; border: 0; display: block"></iframe>',
             esc_attr($kind), esc_url($src), esc_attr($title), esc_attr($origin), $height
         );

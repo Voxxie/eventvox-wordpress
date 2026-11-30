@@ -24,9 +24,14 @@ class EventVOX_Blocks
         // A link straight to EventVOX (no page of this site set) gets the style of this site, on by default
         $link_style = ['site_style' => ['type' => 'boolean', 'default' => true, 'label' => __('Stijl van de site meegeven (link naar EventVOX)', 'eventvox')]];
         $bron = ['bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]];
+        // Nothing to show: an own text, or nothing at all (no box with a message the theme has to recognise)
+        $empty = [
+            'empty' => ['type' => 'string', 'default' => '', 'label' => __('Tekst als er niets is (leeg: standaard)', 'eventvox')],
+            'hide_empty' => ['type' => 'boolean', 'default' => false, 'label' => __('Niets tonen als het leeg is', 'eventvox')],
+        ];
         return [
             'webshop' => [__('EventVOX webshop', 'eventvox'), __('De webshop in een iframe die meegroeit met de inhoud.', 'eventvox'), 'cart',
-                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true], 'bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
+                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true], 'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: het eerstvolgende evenement waarvan de naam begint met', 'eventvox')], 'bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
                 function ($a) { return EventVOX_Embeds::render('webshop', $a); }],
             'vrijwilligers' => [__('EventVOX vrijwilligers', 'eventvox'), __('De aanmeldpagina voor vrijwilligers in een iframe.', 'eventvox'), 'groups',
                 $height(700), function ($a) { return EventVOX_Embeds::render('vrijwilligers', $a); }],
@@ -35,16 +40,17 @@ class EventVOX_Blocks
             'aanbod' => [__('EventVOX aanbod', 'eventvox'), __('Wat er nog te koop is: tickets met prijs en beschikbaarheid, en de producten.', 'eventvox'), 'tickets-alt',
                 [
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
+                    'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: het eerstvolgende evenement waarvan de naam begint met', 'eventvox')],
                     'products' => ['type' => 'boolean', 'default' => true, 'label' => __('Producten tonen', 'eventvox')],
-                ] + $limit + $button + $bron + $link_style,
+                ] + $limit + $button + $bron + $link_style + $empty,
                 function ($a) { return EventVOX_Lists::offer(['products' => !empty($a['products']) ? 'ja' : 'nee'] + $a); }],
             'events' => [__('EventVOX komende events', 'eventvox'), __('De komende events uit de webshop.', 'eventvox'), 'calendar-alt',
                 [
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Alleen dit evenement', 'eventvox'), 'events' => true],
-                    'empty' => ['type' => 'string', 'default' => '', 'label' => __('Tekst als er niets te koop is (leeg: standaard)', 'eventvox')],
-                ] + $limit + $button + $bron + $link_style, function ($a) { return EventVOX_Lists::events($a); }],
+                    'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: alleen de evenementen waarvan de naam begint met', 'eventvox')],
+                ] + $limit + $button + $bron + $link_style + $empty, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
-                $limit + $button + $link_style, function ($a) { return EventVOX_Lists::pickups($a); }],
+                $limit + $button + $link_style + $empty, function ($a) { return EventVOX_Lists::pickups($a); }],
             'vrijwilliger-worden' => [__('EventVOX vrijwilliger worden', 'eventvox'), __('Een oproep om vrijwilliger te worden.', 'eventvox'), 'heart',
                 ['intro' => ['type' => 'boolean', 'default' => true, 'label' => __('Tekst tonen (uit: alleen de knop)', 'eventvox')],
                     'text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst (leeg: de tekst uit EventVOX)', 'eventvox'), 'multiline' => true]] + $button + $link_style,
@@ -57,12 +63,13 @@ class EventVOX_Blocks
                     'year' => ['type' => 'number', 'default' => 0, 'label' => __('Jaar (0: dit jaar)', 'eventvox')],
                     'limit' => ['type' => 'number', 'default' => 0, 'label' => __('Hoogstens zoveel sponsoren (0: alle)', 'eventvox')],
                     'logos_only' => ['type' => 'boolean', 'default' => false, 'label' => __('Alleen sponsoren met een logo', 'eventvox')],
-                ],
+                ] + $empty,
                 function ($a) { return EventVOX_Lists::sponsors($a); }],
             'knop' => [__('EventVOX knop', 'eventvox'), __('Een knop naar de webshop of naar één evenement, in de knopstijl van je thema.', 'eventvox'), 'button',
                 [
                     'text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst (leeg: Kaarten kopen)', 'eventvox')],
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
+                    'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: het eerstvolgende evenement waarvan de naam begint met', 'eventvox')],
                 ] + $bron + $link_style,
                 function ($a) { return EventVOX_Lists::knop($a); }],
         ];
