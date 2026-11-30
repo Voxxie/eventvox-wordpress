@@ -33,6 +33,12 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 - Blokken zonder build-stap: de server tekent ze (`render_callback`); `assets/blocks.js` geeft alleen de voorvertoning
   en de instellingen in de editor.
 
+## Niets te tonen
+
+De lijsten (Pick-Up rondes, Komende events, Aanbod, Sponsoren) tonen zonder inhoud een standaardtekst
+(`EventVOX_Lists::nothing`). `leeg="Tekst"` vervangt die; `leeg=""` (aanwezig en leeg, `hide_empty`) geeft een lege
+string, dus geen omhulsel en geen melding. Blokken: `empty` en `hide_empty`.
+
 ## Het ID van een event
 
 `event=` (webshop, aanbod, komende events, knop) is het ID van het event, zoals EventVOX het bij Delen toont.
