@@ -15,6 +15,7 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 | Komende events | `[eventvox_events]`, widget, blok | `GET /public/shop/{tenant}/events`; per event *vanaf € 3,50* (laagste prijs van wat te koop is), *Gratis* of *Uitverkocht* uit `GET /public/shop/{tenant}/offer` (geen regel als dat niet antwoordt of het event alleen ledentickets heeft) |
 | Pick-Up rondes | `[eventvox_pickup_rondes]`, widget, blok | `GET /public/pickups/{tenant}` |
 | Vrijwilliger worden | `[eventvox_vrijwilliger_worden]`, widget, blok | `GET /public/shop/{tenant}` (`volunteer_signup`, `volunteer_intro`) |
+| Knop | `[eventvox_knop]`, blok | één knop (`tekst=`, `event=`, `bron=`) met de opmaak van het core-blok Knoppen (`wp-block-buttons` > `wp-block-button` > `a.wp-block-button__link.wp-element-button`), zodat het thema er zijn knopstijl op zet; de stijlen `wp-block-button(s)` worden geladen als ze geregistreerd zijn (blokthema's laden ze anders alleen bij een echt Knoppen-blok). Link zoals bij Aanbod (`shop_link`) |
 | Sponsoren | `[eventvox_sponsoren]`, widget, blok | `GET /public/sponsors/{tenant}[?year=]` (de actieve sponsoren van het jaar: `name`, `package` 0–4, `website`, `logo_url`); per pakket van hoog naar laag, logo met link naar `website` (`rel="sponsored"`), zonder logo de naam |
 
 - De iframes groeien mee met hun inhoud: de EventVOX-pagina's sturen `{ source: 'eventvox-shop', type: 'height' }`
@@ -47,6 +48,10 @@ EventVOX (`js/site-style.js` in eventvox-frontend) controleert en past dat toe; 
   het daarom zelf: `/?eventvox_font=<pad in het thema>` met `Access-Control-Allow-Origin: *`, alleen .woff2/.woff/.ttf/.otf
   binnen de map van het (hoofd)thema (`realpath`), anders 404.
 - **Per blok**: `site_style` (standaard aan) in de blokken webshop, vrijwilligers en Pick-Up; shortcode `stijl="nee"`.
+- **Links rechtstreeks naar EventVOX** (geen eigen pagina gekozen; Aanbod, Komende events, Pick-Up rondes, Vrijwilliger
+  worden, Knop): ook `?stijl=` (`EventVOX_Lists::styled`; daar zonder kader, dus met de achtergrond van de site), naar
+  de webshop en de vrijwilligerspagina ook `&terug=<deze pagina>`. Per blok `site_style`, shortcode `stijl="nee"`. Een
+  link naar een eigen pagina krijgt geen `stijl=`: het kader op die pagina zet hem zelf.
 
 ## Updates via GitHub Releases
 

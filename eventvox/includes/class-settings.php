@@ -322,6 +322,7 @@ class EventVOX_Settings
                         '[eventvox_pickup_rondes aantal="5"]' => __('De Pick-Up rondes die nog plaats hebben, met een aanmeldknop.', 'eventvox'),
                         '[eventvox_vrijwilliger_worden]' => __('Je tekst voor nieuwe vrijwilligers met een aanmeldknop.', 'eventvox'),
                         '[eventvox_sponsoren]' => __('De logo\'s van je sponsoren van dit jaar, per pakket, met een link naar hun site.', 'eventvox'),
+                        '[eventvox_knop tekst="Kaarten kopen"]' => __('Eén knop naar de webshop (met event="…" naar één evenement), in de knopstijl van je thema.', 'eventvox'),
                     ] as $code => $what) : ?>
                         <tr><td><code><?php echo esc_html($code); ?></code></td><td><?php echo esc_html($what); ?></td></tr>
                     <?php endforeach; ?>
@@ -355,7 +356,7 @@ class EventVOX_Settings
         }
         ?>
         <h2><?php esc_html_e('Uiterlijk', 'eventvox'); ?></h2>
-        <p><?php esc_html_e('De webshop, de vrijwilligerspagina en het Pick-Up formulier in de stijl van deze site: de kleuren, het lettertype en de hoeken. In het kader schijnt de achtergrond van je site door. Per blok of shortcode kun je de stijl weglaten (stijl="nee").', 'eventvox'); ?></p>
+        <p><?php esc_html_e('De webshop, de vrijwilligerspagina en het Pick-Up formulier in de stijl van deze site: de kleuren, het lettertype en de hoeken. In het kader schijnt de achtergrond van je site door. Ook een link of knop die rechtstreeks naar EventVOX gaat (zonder eigen pagina hierboven) krijgt deze stijl mee. Per blok of shortcode kun je de stijl weglaten (stijl="nee").', 'eventvox'); ?></p>
         <table class="form-table" role="presentation">
             <tr>
                 <th scope="row"><?php esc_html_e('Stijl', 'eventvox'); ?></th>

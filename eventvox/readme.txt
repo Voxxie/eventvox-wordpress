@@ -39,6 +39,10 @@ Shortcodes:
   `?bron=` in het adres van de pagina gaat voor.
 * `[eventvox_pickup_rondes aantal="5" knop="Aanmelden"]`
 * `[eventvox_vrijwilliger_worden tekst="..." knop="Word vrijwilliger"]`
+* `[eventvox_knop tekst="Kaarten kopen"]`: één knop naar de webshop, in de knopstijl van je thema (zoals een gewone
+  WordPress-knop), met `event="<ID van het event>"` naar één evenement en `bron="<code>"`. De knop gaat naar je eigen
+  webshoppagina (Instellingen > EventVOX), anders naar de webshop van EventVOX in de stijl van je site.
+* `stijl="nee"` bij de lijsten en de knop: een link rechtstreeks naar EventVOX zonder de stijl van je site.
 * `[eventvox_sponsoren]`, met `pakketten="goud,platinum"` (alleen die pakketten), `groeperen="nee"` (één raster zonder
   kopjes), `namen="ja"` (naam onder het logo) en `jaar="2026"` (een ander jaar dan dit)
 
@@ -65,6 +69,11 @@ dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
 == Changelog ==
 
 = Volgende versie =
+* Nieuw: EventVOX knop, als blok en shortcode `[eventvox_knop]`. Eén knop naar de webshop of naar één evenement, in de
+  knopstijl van je thema.
+* Links die rechtstreeks naar EventVOX gaan (Aanbod, Komende events, Pick-Up rondes, Vrijwilliger worden en de knop,
+  als je geen eigen pagina hebt gekozen) openen EventVOX nu in de stijl van je site, met *Terug naar <je site>* in de
+  webshop. Per blok uit te zetten, of met `stijl="nee"`.
 * Nieuw: de webshop, de vrijwilligerspagina en het Pick-Up formulier in de stijl van je site (Instellingen > EventVOX >
   Uiterlijk): de kleuren, het lettertype en de hoeken, automatisch uit het thema of zelf gekozen, en een doorzichtige
   achtergrond zodat je site doorschijnt. Per blok uit te zetten (Stijl van de site toepassen), of met `stijl="nee"`.
