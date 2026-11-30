@@ -41,6 +41,11 @@ string, dus geen omhulsel en geen melding. Blokken: `empty` en `hide_empty`.
 
 ## Het ID van een event
 
+`event_naam=` (knop, webshop, aanbod, komende events; blokken `event_name`): `EventVOX_Lists::events_named()` zoekt in
+`GET /public/shop/{tenant}/events?limit=50` (wat de webshop toont, op datum) de events waarvan de naam zo begint
+(`mb_stripos === 0`); `chosen_event()` neemt het eerste, tenzij `event=` een ID geeft (dat gaat voor). Niets gevonden:
+de hele webshop, voor een beheerder een melding.
+
 `event=` (webshop, aanbod, komende events, knop) is het ID van het event, zoals EventVOX het bij Delen toont.
 `EventVOX_Settings::event_id()` haalt het ook uit een geplakte webshoplink (`?event=` of `?evx_event=`); iets anders
 geeft leeg (dus alle events) en voor een beheerder een melding (`EventVOX_Lists::event_note`), nooit stil.

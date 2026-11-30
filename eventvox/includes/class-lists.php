@@ -27,6 +27,8 @@
  *
  * leeg="...": the text when there is nothing (events, aanbod, pickup_rondes, sponsoren); leeg="" shows nothing at all, so
  * a theme or page needs not recognise a message (blocks: Niets tonen als het leeg is).
+ * event_naam="Creatieve": instead of an ID, the soonest event whose name begins with it (in the shop now or soon), so a
+ * page needs no new ID every year; nothing found: the whole shop (knop), the empty text (lists), a note for a manager.
  * event="<id>": the event ID from EventVOX > event > Delen, or that event's shop link pasted (EventVOX_Settings::event_id);
  * anything else (a placeholder, a name) is ignored, and a site manager sees a note why.
  * bron="<code>": the links to the shop carry that source's code (herkomst, EventVOX > Rapportages > Herkomst); ?bron= in
@@ -53,14 +55,14 @@ class EventVOX_Lists
     {
         add_shortcode('eventvox_events', function ($atts) {
             $hide = self::hide_empty($atts);
-            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => ''], $atts, 'eventvox_events');
+            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => ''], $atts, 'eventvox_events');
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
-                'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event']]);
+                'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
-            $atts = shortcode_atts(['leeg' => '', 'event' => '', 'producten' => 'ja', 'aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_aanbod');
-            return self::offer(['event' => $atts['event'], 'products' => $atts['producten'], 'limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'empty' => $atts['leeg'], 'hide_empty' => $hide,
+            $atts = shortcode_atts(['leeg' => '', 'event' => '', 'event_naam' => '', 'producten' => 'ja', 'aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_aanbod');
+            return self::offer(['event' => $atts['event'], 'event_name' => $atts['event_naam'], 'products' => $atts['producten'], 'limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'empty' => $atts['leeg'], 'hide_empty' => $hide,
                 'site_style' => self::yes($atts['stijl'], true)]);
         });
         add_shortcode('eventvox_pickup_rondes', function ($atts) {
@@ -81,8 +83,8 @@ class EventVOX_Lists
                 'limit' => $atts['aantal'], 'logos_only' => $atts['alleen_logos'], 'empty' => $atts['leeg'], 'hide_empty' => $hide]);
         });
         add_shortcode('eventvox_knop', function ($atts) {
-            $atts = shortcode_atts(['tekst' => '', 'event' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_knop');
-            return self::knop(['text' => $atts['tekst'], 'event' => $atts['event'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true)]);
+            $atts = shortcode_atts(['tekst' => '', 'event' => '', 'event_naam' => '', 'bron' => '', 'stijl' => 'ja'], $atts, 'eventvox_knop');
+            return self::knop(['text' => $atts['tekst'], 'event' => $atts['event'], 'event_name' => $atts['event_naam'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true)]);
         });
     }
 
@@ -166,6 +168,48 @@ class EventVOX_Lists
         return is_array($atts) && array_key_exists('leeg', $atts) && trim((string) $atts['leeg']) === '';
     }
 
+    /**
+     * The events whose name begins with $start (upper and lower case alike), in the shop's order (soonest first): what
+     * the shop lists, on sale now or within its "Verkoop binnenkort" days. [] for an empty $start or on an error.
+     */
+    public static function events_named($start)
+    {
+        $start = trim((string) $start);
+        $tenant = EventVOX_Settings::tenant();
+        if ($start === '' || $tenant === '') {
+            return [];
+        }
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=50');
+        if (is_wp_error($answer)) {
+            return [];
+        }
+        return array_values(array_filter($answer['data'] ?? [], function ($e) use ($start) {
+            return mb_stripos(trim((string) ($e['name'] ?? '')), $start) === 0;
+        }));
+    }
+
+    /**
+     * The event for event="..." (an ID or link) or else event_naam="..." (the soonest whose name begins with it); '' when
+     * neither gives one (then the whole shop). A name that finds nothing: a note for a site manager only.
+     */
+    public static function chosen_event(array $args, &$note = '')
+    {
+        $id = EventVOX_Settings::event_id($args['event'] ?? '');
+        if ($id !== '') {
+            return $id;
+        }
+        $name = trim((string) ($args['event_name'] ?? ''));
+        if ($name === '') {
+            return '';
+        }
+        $found = self::events_named($name);
+        if (!$found && current_user_can('manage_options')) {
+            /* translators: %s: the start of the name */
+            $note .= '<p class="eventvox-notice">' . esc_html(sprintf(__('EventVOX: geen evenement in de verkoop (of binnenkort) waarvan de naam begint met "%s". Bezoekers gaan naar de hele webshop.', 'eventvox'), $name)) . '</p>';
+        }
+        return $found ? strtolower((string) $found[0]['event_uuid']) : '';
+    }
+
     /** For a site manager only: an event="..." that holds no event ID (it is ignored); '' when fine or for visitors */
     private static function event_note($value)
     {
@@ -224,6 +268,9 @@ class EventVOX_Lists
             $events = array_slice(array_values(array_filter($events, function ($e) use ($only) {
                 return in_array(strtolower((string) ($e['event_uuid'] ?? '')), $only, true);
             })), 0, $limit);
+        } elseif (trim((string) ($args['event_name'] ?? '')) !== '') {
+            // event_naam="Mini-Gestel": only the events whose name begins with it (this year's, and the next once on sale)
+            $events = array_slice(self::events_named($args['event_name']), 0, $limit);
         }
         $note = self::event_note($args['event'] ?? '');
         $page = EventVOX_Settings::page_link('shop_page');
@@ -368,6 +415,11 @@ class EventVOX_Lists
             return self::problem($answer);
         }
         $only = EventVOX_Settings::event_id($args['event'] ?? '');
+        $named = $only === '' && trim((string) ($args['event_name'] ?? '')) !== '';
+        if ($named) {
+            // event_naam: the soonest event whose name begins with it; none on sale: the empty text
+            $only = self::chosen_event(['event_name' => $args['event_name']]) ?: 'none';
+        }
         $events = array_values(array_filter($answer['events'] ?? [], function ($e) use ($only) {
             return $only === '' || strtolower((string) ($e['event_uuid'] ?? '')) === $only;
         }));
@@ -484,7 +536,8 @@ class EventVOX_Lists
         if ($tenant === '') {
             return EventVOX_Embeds::setup_hint();
         }
-        $uuid = EventVOX_Settings::event_id($args['event'] ?? '');
+        $note = self::event_note($args['event'] ?? '');
+        $uuid = self::chosen_event($args, $note);
         $link = self::shop_link(EventVOX_Settings::page_link('shop_page'), $tenant, $uuid, $args, $uuid !== '' ? 'shop/buy' : 'shop/');
         $label = trim((string) ($args['text'] ?? '')) ?: __('Kaarten kopen', 'eventvox');
         // Block themes load the core button styles only for blocks on the page
@@ -493,7 +546,7 @@ class EventVOX_Lists
                 wp_enqueue_style($handle);
             }
         }
-        return self::event_note($args['event'] ?? '') . sprintf('<div class="wp-block-buttons eventvox-knop"><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="%s">%s</a></div></div>',
+        return $note . sprintf('<div class="wp-block-buttons eventvox-knop"><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="%s">%s</a></div></div>',
             esc_url($link), esc_html($label));
     }
 

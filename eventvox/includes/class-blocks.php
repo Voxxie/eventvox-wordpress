@@ -31,7 +31,7 @@ class EventVOX_Blocks
         ];
         return [
             'webshop' => [__('EventVOX webshop', 'eventvox'), __('De webshop in een iframe die meegroeit met de inhoud.', 'eventvox'), 'cart',
-                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true], 'bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
+                $height(900) + ['event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true], 'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: het eerstvolgende evenement waarvan de naam begint met', 'eventvox')], 'bron' => ['type' => 'string', 'default' => '', 'label' => __('Bron (code uit EventVOX > Delen; leeg: geen)', 'eventvox')]],
                 function ($a) { return EventVOX_Embeds::render('webshop', $a); }],
             'vrijwilligers' => [__('EventVOX vrijwilligers', 'eventvox'), __('De aanmeldpagina voor vrijwilligers in een iframe.', 'eventvox'), 'groups',
                 $height(700), function ($a) { return EventVOX_Embeds::render('vrijwilligers', $a); }],
@@ -40,12 +40,14 @@ class EventVOX_Blocks
             'aanbod' => [__('EventVOX aanbod', 'eventvox'), __('Wat er nog te koop is: tickets met prijs en beschikbaarheid, en de producten.', 'eventvox'), 'tickets-alt',
                 [
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
+                    'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: het eerstvolgende evenement waarvan de naam begint met', 'eventvox')],
                     'products' => ['type' => 'boolean', 'default' => true, 'label' => __('Producten tonen', 'eventvox')],
                 ] + $limit + $button + $bron + $link_style + $empty,
                 function ($a) { return EventVOX_Lists::offer(['products' => !empty($a['products']) ? 'ja' : 'nee'] + $a); }],
             'events' => [__('EventVOX komende events', 'eventvox'), __('De komende events uit de webshop.', 'eventvox'), 'calendar-alt',
                 [
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Alleen dit evenement', 'eventvox'), 'events' => true],
+                    'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: alleen de evenementen waarvan de naam begint met', 'eventvox')],
                 ] + $limit + $button + $bron + $link_style + $empty, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
                 $limit + $button + $link_style + $empty, function ($a) { return EventVOX_Lists::pickups($a); }],
@@ -67,6 +69,7 @@ class EventVOX_Blocks
                 [
                     'text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst (leeg: Kaarten kopen)', 'eventvox')],
                     'event' => ['type' => 'string', 'default' => '', 'label' => __('Evenement', 'eventvox'), 'events' => true],
+                    'event_name' => ['type' => 'string', 'default' => '', 'label' => __('Of op naam: het eerstvolgende evenement waarvan de naam begint met', 'eventvox')],
                 ] + $bron + $link_style,
                 function ($a) { return EventVOX_Lists::knop($a); }],
         ];
