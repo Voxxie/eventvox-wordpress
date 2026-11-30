@@ -27,6 +27,9 @@ class EventVOX_Settings
         'style_font' => '',
         'style_font_url' => '',
         'style_radius' => '',
+        // Short notes on the site for a logged-in site manager (an event not found, an ID that is no ID, ...); visitors
+        // never see them
+        'admin_notices' => true,
     ];
     // Former default addresses: saved by versions before 0.2 (they stored the default), cleared so the default above applies
     const OLD_DEFAULTS = [
@@ -144,6 +147,12 @@ class EventVOX_Settings
         return '';
     }
 
+    /** Whether to show the plugin's notes on the site: a site manager who has not switched them off */
+    public static function admin_notes()
+    {
+        return current_user_can('manage_options') && !empty(self::get('admin_notices'));
+    }
+
     /** The organisation ID, or '' when it is not (properly) set */
     public static function tenant()
     {
@@ -229,6 +238,8 @@ class EventVOX_Settings
         $radius = (string) ($input['style_radius'] ?? '');
         $out['style_radius'] = array_key_exists($radius, EventVOX_Style::RADII) ? $radius : '';
 
+        $out['admin_notices'] = !empty($input['admin_notices']);
+
         // Other organisation or address: what is cached belongs to the old one
         if ($out['tenant_uuid'] !== $old['tenant_uuid'] || ($out['api_url'] ?: self::DEFAULTS['api_url']) !== $old['api_url']) {
             EventVOX_API::flush();
@@ -302,6 +313,14 @@ class EventVOX_Settings
                             </td>
                         </tr>
                     <?php endforeach; ?>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Meldingen voor beheerders', 'eventvox'); ?></th>
+                        <td>
+                            <label><input type="checkbox" name="<?php echo esc_attr($name); ?>[admin_notices]" value="1" <?php checked(!empty($s['admin_notices'])); ?>>
+                                <?php esc_html_e('Korte meldingen op de site tonen als ik ben ingelogd', 'eventvox'); ?></label>
+                            <p class="description"><?php esc_html_e('Bijvoorbeeld dat er geen evenement is gevonden met de naam uit event_naam, of dat het organisatie-ID ontbreekt. Bezoekers zien deze meldingen nooit.', 'eventvox'); ?></p>
+                        </td>
+                    </tr>
                 </table>
                 <?php self::style_fields($s, $name); ?>
                 <details>

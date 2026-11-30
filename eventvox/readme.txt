@@ -77,11 +77,14 @@ daar ook aanzetten. De versies komen van GitHub (Voxxie/eventvox-wordpress), nie
 = Ik zie niets op de pagina =
 
 Bezoekers zien niets als er niets te tonen is. Ingelogd als beheerder zie je een korte melding waarom (bijvoorbeeld
-dat het organisatie-ID ontbreekt of dat Pick-Up uit staat).
+dat het organisatie-ID ontbreekt of dat Pick-Up uit staat). Die meldingen zet je uit bij Instellingen > EventVOX >
+Meldingen voor beheerders.
 
 == Changelog ==
 
 = Volgende versie =
+* Instellingen > EventVOX > Meldingen voor beheerders: de korte meldingen op de site voor ingelogde beheerders (een
+  evenement dat niet gevonden wordt, een ontbrekend organisatie-ID) uit te zetten. Bezoekers zien ze nooit.
 * `event_naam="..."`: het event op naam kiezen in plaats van met een ID, bij de knop, de webshop, Aanbod en Komende
   events (ook in de blokken).
 * `leeg="..."` op alle lijsten (Pick-Up rondes, Komende events, Aanbod, Sponsoren), en `leeg=""` om niets te tonen als

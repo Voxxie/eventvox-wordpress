@@ -39,6 +39,12 @@ De lijsten (Pick-Up rondes, Komende events, Aanbod, Sponsoren) tonen zonder inho
 (`EventVOX_Lists::nothing`). `leeg="Tekst"` vervangt die; `leeg=""` (aanwezig en leeg, `hide_empty`) geeft een lege
 string, dus geen omhulsel en geen melding. Blokken: `empty` en `hide_empty`.
 
+## Meldingen voor beheerders
+
+Meldingen op de site (`eventvox-notice`: organisatie-ID ontbreekt, module uit, `event=` zonder ID, `event_naam` niet
+gevonden) alleen via `EventVOX_Settings::admin_notes()`: `manage_options` en de instelling `admin_notices` (standaard
+aan; Instellingen > EventVOX > Meldingen voor beheerders). Bezoekers zien ze nooit.
+
 ## Het ID van een event
 
 `event_naam=` (knop, webshop, aanbod, komende events; blokken `event_name`): `EventVOX_Lists::events_named()` zoekt in

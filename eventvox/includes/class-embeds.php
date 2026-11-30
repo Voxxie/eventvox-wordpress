@@ -132,7 +132,7 @@ class EventVOX_Embeds
     /** Only for whoever can fix it: the organisation ID is missing. Visitors see nothing. */
     public static function setup_hint()
     {
-        if (!current_user_can('manage_options')) {
+        if (!EventVOX_Settings::admin_notes()) {
             return '';
         }
         return sprintf('<p class="eventvox-notice">%s <a href="%s">%s</a></p>',
