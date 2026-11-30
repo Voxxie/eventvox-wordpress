@@ -12,11 +12,11 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 | Vrijwilligers | `[eventvox_vrijwilligers]` | iframe van `shop/volunteer?t=` |
 | Pick-Up formulier | `[eventvox_pickup]` | iframe van `pickup-embed/?tenant=` (de losse, inlijstbare versie van het formulier) |
 | Aanbod | `[eventvox_aanbod]`, widget, blok | `GET /public/shop/{tenant}/offer` (60 s cache): per event de types die iedereen mag kopen (`price_cents`, `available`, `can_buy`, `reason`), `products`, `members_only`; per event **Kopen** zoals bij Komende events; `event=` voor één event, `producten="nee"` |
-| Komende events | `[eventvox_events]`, widget, blok | `GET /public/shop/{tenant}/events`; per event *vanaf € 3,50* (laagste prijs van wat te koop is), *Gratis* of *Uitverkocht* uit `GET /public/shop/{tenant}/offer` (geen regel als dat niet antwoordt of het event alleen ledentickets heeft) |
+| Komende events | `[eventvox_events]`, widget, blok | `GET /public/shop/{tenant}/events` (met `event=` om 50 gevraagd, dan gefilterd); `leeg=` eigen tekst als er niets is; per event *vanaf € 3,50* (laagste prijs van wat te koop is), *Gratis* of *Uitverkocht* uit `GET /public/shop/{tenant}/offer` (geen regel als dat niet antwoordt of het event alleen ledentickets heeft) |
 | Pick-Up rondes | `[eventvox_pickup_rondes]`, widget, blok | `GET /public/pickups/{tenant}` |
-| Vrijwilliger worden | `[eventvox_vrijwilliger_worden]`, widget, blok | `GET /public/shop/{tenant}` (`volunteer_signup`, `volunteer_intro`) |
+| Vrijwilliger worden | `[eventvox_vrijwilliger_worden]`, widget, blok | `GET /public/shop/{tenant}` (`volunteer_signup`, `volunteer_intro`); `intro="nee"` alleen de knop |
 | Knop | `[eventvox_knop]`, blok | één knop (`tekst=`, `event=`, `bron=`) met de opmaak van het core-blok Knoppen (`wp-block-buttons` > `wp-block-button` > `a.wp-block-button__link.wp-element-button`), zodat het thema er zijn knopstijl op zet; de stijlen `wp-block-button(s)` worden geladen als ze geregistreerd zijn (blokthema's laden ze anders alleen bij een echt Knoppen-blok). Link zoals bij Aanbod (`shop_link`) |
-| Sponsoren | `[eventvox_sponsoren]`, widget, blok | `GET /public/sponsors/{tenant}[?year=]` (de actieve sponsoren van het jaar: `name`, `package` 0–4, `website`, `logo_url`); per pakket van hoog naar laag, logo met link naar `website` (`rel="sponsored"`), zonder logo de naam |
+| Sponsoren | `[eventvox_sponsoren]`, widget, blok | `GET /public/sponsors/{tenant}[?year=]` (de actieve sponsoren van het jaar: `name`, `package` 0–4, `website`, `logo_url`); per pakket van hoog naar laag, logo met link naar `website` (`rel="sponsored"`), zonder logo de naam; `aantal=` (na het sorteren), `alleen_logos="ja"` |
 
 - De iframes groeien mee met hun inhoud: de EventVOX-pagina's sturen `{ source: 'eventvox-shop', type: 'height' }`
   (en `type: 'top'` om naar boven te scrollen); `assets/embed.js` luistert alleen naar het frame zelf en naar het
@@ -32,6 +32,12 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
   `frontend.ingestel.nl` / `backend.ingestel.nl` wel op).
 - Blokken zonder build-stap: de server tekent ze (`render_callback`); `assets/blocks.js` geeft alleen de voorvertoning
   en de instellingen in de editor.
+
+## Het ID van een event
+
+`event=` (webshop, aanbod, komende events, knop) is het ID van het event, zoals EventVOX het bij Delen toont.
+`EventVOX_Settings::event_id()` haalt het ook uit een geplakte webshoplink (`?event=` of `?evx_event=`); iets anders
+geeft leeg (dus alle events) en voor een beheerder een melding (`EventVOX_Lists::event_note`), nooit stil.
 
 ## Stijl van de site
 
