@@ -377,19 +377,21 @@ class EventVOX_Lists
             return self::problem($answer);
         }
         $events = $answer['data'] ?? [];
+        // With uitverkocht="nee" the count is cut only after the sold-out ones are left out (below)
+        $cut = $hide_soldout ? 50 : $limit;
         if ($only) {
             $events = array_slice(array_values(array_filter($events, function ($e) use ($only) {
                 return in_array(strtolower((string) ($e['event_uuid'] ?? '')), $only, true);
-            })), 0, $limit);
+            })), 0, $cut);
         } elseif (trim((string) ($args['event_name'] ?? '')) !== '') {
             // event_naam="Mini-Gestel": only the events whose name begins with it (this year's, and the next once on sale)
-            $events = array_slice(self::events_named($args['event_name']), 0, $limit);
+            $events = array_slice(self::events_named($args['event_name']), 0, $cut);
         }
         if ($not_ids || $not_names) {
             // niet="...": those left out, then as many as asked
             $events = array_slice(array_values(array_filter($events, function ($e) use ($not_ids, $not_names) {
                 return !self::excluded($e, $not_ids, $not_names);
-            })), 0, $limit);
+            })), 0, $cut);
         }
         $note = self::event_note($args['event'] ?? '');
         $page = EventVOX_Settings::page_link('shop_page');
