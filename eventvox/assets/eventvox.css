@@ -158,13 +158,43 @@
     font-size: 0.8em;
     font-weight: 600;
 }
-/* In the compact list the badge sits just before the price, on the same line */
 /* Vandaag / Morgen / Nu bezig: in the colour of the buttons */
 .eventvox-badge.eventvox-badge-day {
     background: var(--evx-btn, #32373c);
     color: var(--evx-btn-text, #ffffff);
     margin-right: 0.35em;
 }
+/* Laatste kans: the sale closes within 48 hours */
+.eventvox-badge.eventvox-badge-last {
+    background: #fde2e1;
+    color: #9b1c1c;
+}
+.eventvox-badge + .eventvox-badge-last {
+    margin-left: 0.35em;
+}
+/* Events, weergave="zijbalk": narrow, a small date tile, the name and the time */
+.eventvox-sidebar .eventvox-item {
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.4em 0;
+}
+.eventvox-datetile-mini {
+    flex: 0 0 2.75em;
+    width: 2.75em;
+    height: 2.75em;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+.eventvox-datetile-mini .eventvox-datetile-day {
+    font-size: 1.25em;
+}
+.eventvox-datetile-mini .eventvox-datetile-month {
+    font-size: 0.7em;
+}
+.eventvox-sidebar .eventvox-badge {
+    margin-top: 0.15em;
+}
+/* In the compact list the badge sits just before the price, on the same line */
 /* Meer informatie (an event without tickets): the description folded open under the text */
 .eventvox-more {
     margin-top: 0.4em;
