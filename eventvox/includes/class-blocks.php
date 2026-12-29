@@ -54,6 +54,8 @@ class EventVOX_Blocks
                     'soldout_text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van die knop als het uitverkocht is (leeg: Bekijken)', 'eventvox')],
                     'columns' => ['type' => 'string', 'default' => '', 'label' => __('Kaarten naast elkaar', 'eventvox'), 'options' => EventVOX_Lists::column_choices()],
                     'all' => ['type' => 'boolean', 'default' => false, 'label' => __('Ook events zonder tickets (als agenda)', 'eventvox')],
+                    'no_tickets_text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst bij een event zonder tickets (bijv. Vrij toegankelijk)', 'eventvox')],
+                    'hide_soldout' => ['type' => 'boolean', 'default' => false, 'label' => __('Uitverkochte events niet tonen', 'eventvox')],
                     'seo' => ['type' => 'boolean', 'default' => true, 'label' => __('Gegevens voor zoekmachines (Google)', 'eventvox')],
                     'button_align' => ['type' => 'string', 'default' => 'links', 'label' => __('Plaats van de knop naar de webshop', 'eventvox'), 'options' => EventVOX_Lists::button_align_choices()],
                 ] + $limit + $button + $bron + $link_style + $empty, function ($a) { return EventVOX_Lists::events($a); }],

@@ -66,11 +66,18 @@ class EventVOX_Lists
     {
         add_shortcode('eventvox_events', function ($atts) {
             $hide = self::hide_empty($atts);
+            $raw = is_array($atts) ? $atts : [];
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
-                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => '', 'zoekmachines' => 'ja', 'alle' => ''], $atts, 'eventvox_events');
+                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => '', 'zoekmachines' => 'ja', 'alle' => '',
+                'zonder_tickets_tekst' => '', 'uitverkocht' => 'ja'], $atts, 'eventvox_events');
+            // weergave="zijbalk" without aantal: the next 3
+            if (self::event_view($atts['weergave']) === 'zijbalk' && !isset($raw['aantal'])) {
+                $atts['aantal'] = 3;
+            }
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
                 'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
-                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen'], 'seo' => $atts['zoekmachines'], 'all' => $atts['alle']]);
+                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen'], 'seo' => $atts['zoekmachines'], 'all' => $atts['alle'],
+                'no_tickets_text' => $atts['zonder_tickets_tekst'], 'hide_soldout' => !self::yes($atts['uitverkocht'], true)]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -295,7 +302,7 @@ class EventVOX_Lists
     }
 
     /** The views of the events list: lijst (image left), kaarten (a grid of cards), compact (one line each) */
-    const EVENT_VIEWS = ['lijst', 'kaarten', 'compact'];
+    const EVENT_VIEWS = ['lijst', 'kaarten', 'compact', 'zijbalk'];
 
     /** The views to choose from in a block or widget */
     public static function event_view_choices()
@@ -304,6 +311,7 @@ class EventVOX_Lists
             ['value' => 'lijst', 'label' => __('Lijst (afbeelding links)', 'eventvox')],
             ['value' => 'kaarten', 'label' => __('Kaarten (afbeelding boven, met een knop)', 'eventvox')],
             ['value' => 'compact', 'label' => __('Compact (datum en naam op één regel)', 'eventvox')],
+            ['value' => 'zijbalk', 'label' => __('Zijbalk (smal: datum en naam)', 'eventvox')],
         ];
     }
 
@@ -360,7 +368,9 @@ class EventVOX_Lists
         $limit = self::limit($args['limit'] ?? 5);
         // alle="ja": also the events without tickets on sale (an agenda; an older EventVOX ignores all=1 and gives only those on sale)
         $all = self::yes($args['all'] ?? '', false);
-        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only || $not_ids || $not_names ? 50 : $limit) . ($all ? '&all=1' : ''));
+        // uitverkocht="nee": the sold-out ones are left out afterwards, so ask more
+        $hide_soldout = self::yes($args['hide_soldout'] ?? '', false);
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only || $not_ids || $not_names || $hide_soldout ? 50 : $limit) . ($all ? '&all=1' : ''));
         if (is_wp_error($answer)) {
             return self::problem($answer);
         }
@@ -383,12 +393,18 @@ class EventVOX_Lists
         $page = EventVOX_Settings::page_link('shop_page');
         $state = self::offer_state($tenant);
         $prices = self::prices($state);
+        if ($hide_soldout) {
+            $events = array_slice(array_values(array_filter($events, function ($e) use ($state) {
+                return ($state[(string) ($e['event_uuid'] ?? '')]['status'] ?? '') !== 'sold_out';
+            })), 0, $limit);
+        }
         if (!$events) {
             return $note . self::nothing('events', $args, $all ? __('Er staan op dit moment geen events op de agenda.', 'eventvox') : __('Er staan op dit moment geen events in de verkoop.', 'eventvox'));
         }
         $view = self::event_view($args['view'] ?? '');
         $buy = trim((string) ($args['buy_text'] ?? '')) ?: __('Kopen', 'eventvox');
         $soldout = trim((string) ($args['soldout_text'] ?? '')) ?: __('Bekijken', 'eventvox');
+        $no_tickets = trim((string) ($args['no_tickets_text'] ?? ''));
         $items = '';
         foreach ($events as $event) {
             $uuid = (string) ($event['event_uuid'] ?? '');
@@ -401,6 +417,8 @@ class EventVOX_Lists
             // Vandaag / Morgen / Nu bezig, and for an event not in the shop the description to fold open
             $day = self::day_badge($start, $event['enddatetime'] ?? null);
             $more = $sale ? '' : self::more_info($event);
+            // zonder_tickets_tekst="Vrij toegankelijk": in the place of the price of an event not in the shop
+            $free_text = $sale || $no_tickets === '' ? '' : '<span class="eventvox-meta eventvox-no-tickets">' . esc_html($no_tickets) . '</span>';
             $image = !empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https' ? $event['image_url'] : '';
             if ($view === 'compact') {
                 // One line: the date, the name as link, and the price or Uitverkocht
@@ -409,7 +427,19 @@ class EventVOX_Lists
                     . $name
                     . $day
                     . ($prices[$uuid] ?? '')
+                    . $free_text
                     . '</li>';
+                continue;
+            }
+            if ($view === 'zijbalk') {
+                // Narrow (a sidebar): a small tile with the date, the name and the time; no price, image or button
+                $items .= '<li class="eventvox-item">'
+                    . ($start ? self::date_tile($start, 'eventvox-datetile-mini') : '')
+                    . '<div class="eventvox-text">'
+                    . $name
+                    . ($start ? '<span class="eventvox-meta">' . esc_html(self::time_text($start, $event['enddatetime'] ?? null)) . '</span>' : '')
+                    . $day
+                    . '</div></li>';
                 continue;
             }
             if ($view === 'kaarten') {
@@ -424,6 +454,7 @@ class EventVOX_Lists
                     . $day
                     . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
                     . ($prices[$uuid] ?? '')
+                    . $free_text
                     . $more
                     . '</div>'
                     // Sold out: no Kopen, only a look (or an own text, e.g. Wachtlijst)
@@ -439,12 +470,12 @@ class EventVOX_Lists
                 . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
                 . $day
                 . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
-                . ($sale ? ($prices[$uuid] ?? '') : '')
+                . ($sale ? ($prices[$uuid] ?? '') : $free_text)
                 . $more
                 . '</div></li>';
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
-        $list = ['lijst' => 'eventvox-list', 'kaarten' => 'eventvox-cards', 'compact' => 'eventvox-list eventvox-compact'][$view];
+        $list = ['lijst' => 'eventvox-list', 'kaarten' => 'eventvox-cards', 'compact' => 'eventvox-list eventvox-compact', 'zijbalk' => 'eventvox-list eventvox-sidebar'][$view];
         // kolommen="3": that many cards side by side on a wide screen (1-4; else as many as fit)
         $columns = (int) ($args['columns'] ?? 0);
         if ($view === 'kaarten' && $columns >= 1 && $columns <= 4) {
@@ -549,7 +580,10 @@ class EventVOX_Lists
                     }
                     $left += max(0, (int) $t['available']);
                 }
-                $out[$uuid] = ['status' => 'buy', 'min' => $paid ? min($paid) : 0, 'free' => count($paid) < count($buyable), 'left' => $left, 'soon' => null];
+                // When the sale closes: the last end of what can be bought (null when one of them has no end)
+                $ends = array_map(function ($t) { return $t['sale_ends_at'] ?? null; }, $buyable);
+                $out[$uuid] = ['status' => 'buy', 'min' => $paid ? min($paid) : 0, 'free' => count($paid) < count($buyable), 'left' => $left, 'soon' => null,
+                    'ends' => in_array(null, $ends, true) || in_array('', $ends, true) ? null : max($ends)];
             } elseif ($soon = array_filter(array_column(array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'not_on_sale'; }), 'sale_starts_at'))) {
                 $out[$uuid] = ['status' => 'soon', 'min' => null, 'free' => false, 'left' => null, 'soon' => min($soon)];
             } elseif ($types && array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'sold_out'; })) {
@@ -584,6 +618,9 @@ class EventVOX_Lists
                         /* translators: %d: tickets left */
                         : sprintf(__('Nog %d tickets', 'eventvox'), $s['left'])) . '</span>';
                 }
+                if (self::last_chance($s['ends'] ?? null)) {
+                    $html .= '<span class="eventvox-badge eventvox-badge-last">' . esc_html__('Laatste kans', 'eventvox') . '</span>';
+                }
                 $out[$uuid] = $html;
             } elseif ($s['status'] === 'soon') {
                 /* translators: %s: date the sale starts */
@@ -600,6 +637,34 @@ class EventVOX_Lists
     {
         return $link !== '' ? '<a class="eventvox-card-image" href="' . esc_url($link) . '" tabindex="-1" aria-hidden="true">' . $html . '</a>'
             : '<span class="eventvox-card-image" aria-hidden="true">' . $html . '</span>';
+    }
+
+    /** Whether the sale closes within 48 hours (and has not closed yet) */
+    private static function last_chance($ends)
+    {
+        if (!$ends) {
+            return false;
+        }
+        try {
+            $tz = new DateTimeZone(self::TIMEZONE);
+            $left = (new DateTimeImmutable((string) $ends, $tz))->getTimestamp() - time();
+        } catch (Exception $e) {
+            return false;
+        }
+        return $left > 0 && $left <= 48 * HOUR_IN_SECONDS;
+    }
+
+    /** For the sidebar: the day and the time ("za 6 feb, 20:00"), without the year */
+    private static function time_text($start, $end)
+    {
+        try {
+            $tz = new DateTimeZone(self::TIMEZONE);
+            $from = new DateTimeImmutable((string) $start, $tz);
+        } catch (Exception $e) {
+            return '';
+        }
+        $text = wp_date('D j M', $from->getTimestamp(), $tz);
+        return $from->format('H:i') === '00:00' ? $text : $text . ', ' . $from->format('H:i');
     }
 
     /**

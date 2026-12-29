@@ -159,6 +159,8 @@ class EventVOX_Widget_Events extends EventVOX_Widget
             'title' => [__('Titel', 'eventvox'), __('Komende events', 'eventvox'), 'text'],
             'event' => [__('Alleen dit evenement', 'eventvox'), '', 'event'],
             'all' => [__('Ook events zonder tickets (als agenda)', 'eventvox'), '', 'check'],
+            'no_tickets_text' => [__('Tekst bij een event zonder tickets (bijv. Vrij toegankelijk)', 'eventvox'), '', 'text'],
+            'hide_soldout' => [__('Uitverkochte events niet tonen', 'eventvox'), '', 'check'],
             'exclude' => [__('Niet tonen: evenementen waarvan de naam begint met (of hun ID), met komma\'s', 'eventvox'), '', 'text'],
             'view' => [__('Weergave', 'eventvox'), 'lijst', 'view'],
             'buy_text' => [__('Kaarten: tekst van de knop (leeg: Kopen)', 'eventvox'), '', 'text'],

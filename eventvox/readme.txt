@@ -37,16 +37,19 @@ Shortcodes:
   te koop is) en `event="<ID van het event>"` (alleen dat event; meer kan met komma's)
 * `[eventvox_events weergave="kaarten"]`: de weergave van de lijst: `lijst` (standaard, afbeelding links), `kaarten`
   (naast elkaar, afbeelding boven, met een knop Kopen; `kooptekst="Tickets"` voor een andere tekst en
-  `uitverkocht_tekst="Wachtlijst"` in plaats van Bekijken bij een uitverkocht event) of `compact` (datum
-  en naam op één regel, zonder afbeelding)
+  `uitverkocht_tekst="Wachtlijst"` in plaats van Bekijken bij een uitverkocht event), `compact` (datum
+  en naam op één regel, zonder afbeelding) of `zijbalk` (smal: een klein datumvlak, de naam en de tijd; zonder `aantal`
+  de eerstvolgende 3)
 * `[eventvox_events knop_uitlijning="midden"]`: de knop Naar de webshop in het midden (of `rechts`)
 * Een event zonder afbeelding krijgt een vlak met de datum (in de accentkleur van Uiterlijk). Zijn er nog 20 of minder
-  tickets, dan staat er *Nog 12 tickets* bij.
+  tickets, dan staat er *Nog 12 tickets* bij; sluit de verkoop binnen 48 uur, dan *Laatste kans*.
+* `[eventvox_events uitverkocht="nee"]`: uitverkochte events niet tonen
 * Komende events geeft Google de gegevens van de events mee (schema.org: naam, datum, plaats, prijs, uitverkocht), zodat
   ze met datum en prijs in de zoekresultaten kunnen staan. Uitzetten met `zoekmachines="nee"` (in het blok: *Gegevens
   voor zoekmachines*).
 * `[eventvox_events alle="ja"]`: ook de events zonder tickets in de verkoop (een agenda), zonder prijs en zonder knop,
-  met *Meer informatie* om de beschrijving open te klappen
+  met *Meer informatie* om de beschrijving open te klappen; met `zonder_tickets_tekst="Vrij toegankelijk"` staat die
+  tekst op de plek van de prijs
 * `[eventvox_events weergave="kaarten" kolommen="3"]`: zoveel kaarten naast elkaar (1 tot 4; op een tablet hoogstens 2,
   op een telefoon 1). Zonder `kolommen` zoveel als er passen
 * `[eventvox_events niet="Besloten, Bestuursvergadering"]`: die events niet tonen. Per komma het begin van een naam of
@@ -99,6 +102,12 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Komende events: `zonder_tickets_tekst="Vrij toegankelijk"` zet een eigen tekst bij een event zonder tickets
+  (met `alle="ja"`), op de plek van de prijs.
+* Komende events: `uitverkocht="nee"` laat uitverkochte events weg.
+* Komende events: een label *Laatste kans* als de verkoop binnen 48 uur sluit.
+* Komende events: weergave `zijbalk`, smal voor een zijbalk: een klein datumvlak, de naam en de tijd (zonder `aantal`
+  de eerstvolgende 3).
 * Komende events: een label *Nu bezig*, *Vandaag* of *Morgen* bij events die bijna beginnen (in de kleur van de knoppen).
 * Komende events als agenda (`alle="ja"`): een event zonder tickets heeft *Meer informatie* om de beschrijving uit
   EventVOX open te klappen.
