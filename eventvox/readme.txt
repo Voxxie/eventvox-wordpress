@@ -45,7 +45,8 @@ Shortcodes:
 * Komende events geeft Google de gegevens van de events mee (schema.org: naam, datum, plaats, prijs, uitverkocht), zodat
   ze met datum en prijs in de zoekresultaten kunnen staan. Uitzetten met `zoekmachines="nee"` (in het blok: *Gegevens
   voor zoekmachines*).
-* `[eventvox_events alle="ja"]`: ook de events zonder tickets in de verkoop (een agenda), zonder prijs en zonder knop
+* `[eventvox_events alle="ja"]`: ook de events zonder tickets in de verkoop (een agenda), zonder prijs en zonder knop,
+  met *Meer informatie* om de beschrijving open te klappen
 * `[eventvox_events weergave="kaarten" kolommen="3"]`: zoveel kaarten naast elkaar (1 tot 4; op een tablet hoogstens 2,
   op een telefoon 1). Zonder `kolommen` zoveel als er passen
 * `[eventvox_events niet="Besloten, Bestuursvergadering"]`: die events niet tonen. Per komma het begin van een naam of
@@ -98,6 +99,9 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Komende events: een label *Nu bezig*, *Vandaag* of *Morgen* bij events die bijna beginnen (in de kleur van de knoppen).
+* Komende events als agenda (`alle="ja"`): een event zonder tickets heeft *Meer informatie* om de beschrijving uit
+  EventVOX open te klappen.
 * Komende events en de andere lijsten staan op een telefoon weer in het midden: sommige thema's laten elke lijst op de
   pagina inspringen (of zetten er een opsommingsteken voor), en dat schoof de kaarten naar rechts.
 * Komende events als agenda: `alle="ja"` (blok en widget: *Ook events zonder tickets*) toont ook de gepubliceerde
