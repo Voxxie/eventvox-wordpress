@@ -35,6 +35,7 @@ require_once EVENTVOX_DIR . 'includes/class-lists.php';
 require_once EVENTVOX_DIR . 'includes/class-widgets.php';
 require_once EVENTVOX_DIR . 'includes/class-blocks.php';
 require_once EVENTVOX_DIR . 'includes/class-updater.php';
+require_once EVENTVOX_DIR . 'includes/class-builder.php';
 
 EventVOX_Settings::init();
 EventVOX_Style::init();
@@ -43,6 +44,7 @@ EventVOX_Lists::init();
 EventVOX_Widgets::init();
 EventVOX_Blocks::init();
 EventVOX_Updater::init();
+EventVOX_Builder::init();
 
 // A link to the settings in the list of plugins
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {

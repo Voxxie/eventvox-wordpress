@@ -25,6 +25,10 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
   transient; een fout één minuut. Bezoekers zien niets als er niets te tonen is, beheerders een korte melding.
 - Instellingen > EventVOX: organisatie-ID (tenant-UUID, in EventVOX bij Webshop > Delen), de pagina's met de
   iframes (daar linken de widgets naartoe), en onder Geavanceerd de adressen van EventVOX en de API.
+- Shortcode maken (`includes/class-builder.php`, `assets/builder.js`): onderaan Instellingen > EventVOX de opties van
+  `[eventvox_events]`; het script bouwt de shortcode (alleen wat van `EventVOX_Builder::ATTRIBUTES` afwijkt) en vraagt
+  na 400 ms een voorbeeld via admin-ajax `eventvox_preview` (alleen `manage_options` met nonce; alleen die attributen,
+  als tekst, zonder `"` en `[]`), dat de plugin zelf met `do_shortcode` tekent.
 - De adressen van EventVOX (`https://eventvox.nl`) en de API (`https://api.eventvox.nl`) staan als standaard in
   `EventVOX_Settings::DEFAULTS` en worden alleen opgeslagen als iemand een ander adres invult (een testomgeving): zo
   krijgt elke site een nieuw adres met een update. Verhuist EventVOX weer, zet dan het oude adres in `OLD_DEFAULTS` en

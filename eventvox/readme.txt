@@ -104,6 +104,9 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Shortcode maken: bij Instellingen > EventVOX klik je de opties van komende events aan, zie je meteen een voorbeeld en
+  kopieer je de shortcode.
+* Komende events: met `niet="..."` en `uitverkocht="nee"` samen kwamen er soms minder events dan gevraagd.
 * Komende events: `zonder_tickets_tekst="Vrij toegankelijk"` zet een eigen tekst bij een event zonder tickets
   (met `alle="ja"`), op de plek van de prijs.
 * Komende events: `uitverkocht="nee"` laat uitverkochte events weg.
