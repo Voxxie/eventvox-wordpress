@@ -44,6 +44,8 @@ Shortcodes:
 * Een event zonder afbeelding krijgt een vlak met de datum (in de accentkleur van Uiterlijk). Zijn er nog 20 of minder
   tickets, dan staat er *Nog 12 tickets* bij; sluit de verkoop binnen 48 uur, dan *Laatste kans*.
 * `[eventvox_events uitverkocht="nee"]`: uitverkochte events niet tonen
+* Labels uitzetten: `label_tickets="nee"` (*Nog 12 tickets*), `label_laatste_kans="nee"`, `label_dag="nee"` (*Nu bezig*,
+  *Vandaag*, *Morgen*); `datumvlak="nee"`: geen datumvlak bij een event zonder afbeelding
 * Komende events geeft Google de gegevens van de events mee (schema.org: naam, datum, plaats, prijs, uitverkocht), zodat
   ze met datum en prijs in de zoekresultaten kunnen staan. Uitzetten met `zoekmachines="nee"` (in het blok: *Gegevens
   voor zoekmachines*).
@@ -106,6 +108,9 @@ Meldingen voor beheerders.
   (met `alle="ja"`), op de plek van de prijs.
 * Komende events: `uitverkocht="nee"` laat uitverkochte events weg.
 * Komende events: een label *Laatste kans* als de verkoop binnen 48 uur sluit.
+* Komende events: elk label is apart uit te zetten: `label_tickets="nee"` (*Nog 12 tickets*), `label_laatste_kans="nee"`,
+  `label_dag="nee"` (*Nu bezig*, *Vandaag*, *Morgen*), en `datumvlak="nee"` voor het datumvlak bij een event zonder
+  afbeelding. In het blok en de widget staan ze als schakelaar of vinkje.
 * Komende events: weergave `zijbalk`, smal voor een zijbalk: een klein datumvlak, de naam en de tijd (zonder `aantal`
   de eerstvolgende 3).
 * Komende events: een label *Nu bezig*, *Vandaag* of *Morgen* bij events die bijna beginnen (in de kleur van de knoppen).

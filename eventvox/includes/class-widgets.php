@@ -161,6 +161,11 @@ class EventVOX_Widget_Events extends EventVOX_Widget
             'all' => [__('Ook events zonder tickets (als agenda)', 'eventvox'), '', 'check'],
             'no_tickets_text' => [__('Tekst bij een event zonder tickets (bijv. Vrij toegankelijk)', 'eventvox'), '', 'text'],
             'hide_soldout' => [__('Uitverkochte events niet tonen', 'eventvox'), '', 'check'],
+            // Turned off by ticking, so a widget saved before keeps them
+            'no_label_left' => [__('Geen label Nog 12 tickets', 'eventvox'), '', 'check'],
+            'no_label_last' => [__('Geen label Laatste kans', 'eventvox'), '', 'check'],
+            'no_label_day' => [__('Geen label Nu bezig / Vandaag / Morgen', 'eventvox'), '', 'check'],
+            'no_date_tile' => [__('Geen datumvlak bij een event zonder afbeelding', 'eventvox'), '', 'check'],
             'exclude' => [__('Niet tonen: evenementen waarvan de naam begint met (of hun ID), met komma\'s', 'eventvox'), '', 'text'],
             'view' => [__('Weergave', 'eventvox'), 'lijst', 'view'],
             'buy_text' => [__('Kaarten: tekst van de knop (leeg: Kopen)', 'eventvox'), '', 'text'],
@@ -175,7 +180,12 @@ class EventVOX_Widget_Events extends EventVOX_Widget
 
     protected function content(array $instance)
     {
-        return EventVOX_Lists::events($instance);
+        return EventVOX_Lists::events([
+            'label_left' => empty($instance['no_label_left']),
+            'label_last' => empty($instance['no_label_last']),
+            'label_day' => empty($instance['no_label_day']),
+            'date_tile' => empty($instance['no_date_tile']),
+        ] + $instance);
     }
 }
 

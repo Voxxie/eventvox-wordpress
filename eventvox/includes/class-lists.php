@@ -69,7 +69,8 @@ class EventVOX_Lists
             $raw = is_array($atts) ? $atts : [];
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
                 'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => '', 'zoekmachines' => 'ja', 'alle' => '',
-                'zonder_tickets_tekst' => '', 'uitverkocht' => 'ja'], $atts, 'eventvox_events');
+                'zonder_tickets_tekst' => '', 'uitverkocht' => 'ja', 'label_tickets' => 'ja', 'label_laatste_kans' => 'ja', 'label_dag' => 'ja',
+                'datumvlak' => 'ja'], $atts, 'eventvox_events');
             // weergave="zijbalk" without aantal: the next 3
             if (self::event_view($atts['weergave']) === 'zijbalk' && !isset($raw['aantal'])) {
                 $atts['aantal'] = 3;
@@ -77,7 +78,8 @@ class EventVOX_Lists
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
                 'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
                 'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen'], 'seo' => $atts['zoekmachines'], 'all' => $atts['alle'],
-                'no_tickets_text' => $atts['zonder_tickets_tekst'], 'hide_soldout' => !self::yes($atts['uitverkocht'], true)]);
+                'no_tickets_text' => $atts['zonder_tickets_tekst'], 'hide_soldout' => !self::yes($atts['uitverkocht'], true),
+                'label_left' => $atts['label_tickets'], 'label_last' => $atts['label_laatste_kans'], 'label_day' => $atts['label_dag'], 'date_tile' => $atts['datumvlak']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -392,7 +394,10 @@ class EventVOX_Lists
         $note = self::event_note($args['event'] ?? '');
         $page = EventVOX_Settings::page_link('shop_page');
         $state = self::offer_state($tenant);
-        $prices = self::prices($state);
+        // The labels, each on unless turned off (label_tickets="nee" ...), and the date tile of an event without an image
+        $prices = self::prices($state, self::yes($args['label_left'] ?? '', true), self::yes($args['label_last'] ?? '', true));
+        $with_day = self::yes($args['label_day'] ?? '', true);
+        $with_tile = self::yes($args['date_tile'] ?? '', true);
         if ($hide_soldout) {
             $events = array_slice(array_values(array_filter($events, function ($e) use ($state) {
                 return ($state[(string) ($e['event_uuid'] ?? '')]['status'] ?? '') !== 'sold_out';
@@ -415,7 +420,7 @@ class EventVOX_Lists
                 : '<span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>';
             $start = $event['startdatetime'] ?? null;
             // Vandaag / Morgen / Nu bezig, and for an event not in the shop the description to fold open
-            $day = self::day_badge($start, $event['enddatetime'] ?? null);
+            $day = $with_day ? self::day_badge($start, $event['enddatetime'] ?? null) : '';
             $more = $sale ? '' : self::more_info($event);
             // zonder_tickets_tekst="Vrij toegankelijk": in the place of the price of an event not in the shop
             $free_text = $sale || $no_tickets === '' ? '' : '<span class="eventvox-meta eventvox-no-tickets">' . esc_html($no_tickets) . '</span>';
@@ -434,7 +439,7 @@ class EventVOX_Lists
             if ($view === 'zijbalk') {
                 // Narrow (a sidebar): a small tile with the date, the name and the time; no price, image or button
                 $items .= '<li class="eventvox-item">'
-                    . ($start ? self::date_tile($start, 'eventvox-datetile-mini') : '')
+                    . ($start && $with_tile ? self::date_tile($start, 'eventvox-datetile-mini') : '')
                     . '<div class="eventvox-text">'
                     . $name
                     . ($start ? '<span class="eventvox-meta">' . esc_html(self::time_text($start, $event['enddatetime'] ?? null)) . '</span>' : '')
@@ -447,7 +452,7 @@ class EventVOX_Lists
                 $items .= '<li class="eventvox-card">'
                     . ($image !== '' ? self::card_image($sale ? $link : '', '<img src="' . esc_url($image) . '" alt="" loading="lazy">')
                         // No image: a tile with the date, so the card does not look empty
-                        : ($start ? self::card_image($sale ? $link : '', self::date_tile($start, 'eventvox-datetile-card')) : ''))
+                        : ($start && $with_tile ? self::card_image($sale ? $link : '', self::date_tile($start, 'eventvox-datetile-card')) : ''))
                     . '<div class="eventvox-text">'
                     . $name
                     . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
@@ -464,7 +469,7 @@ class EventVOX_Lists
             }
             $items .= '<li class="eventvox-item">'
                 . ($image !== '' ? '<img class="eventvox-image" src="' . esc_url($image) . '" alt="" loading="lazy">'
-                    : ($start ? self::date_tile($start, 'eventvox-image') : ''))
+                    : ($start && $with_tile ? self::date_tile($start, 'eventvox-image') : ''))
                 . '<div class="eventvox-text">'
                 . $name
                 . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
@@ -598,7 +603,7 @@ class EventVOX_Lists
      * and "Nog 12 tickets" when 20 or fewer are left; nothing for an event that is not in $state
      * @return array event uuid => HTML
      */
-    private static function prices(array $state)
+    private static function prices(array $state, $with_left = true, $with_last = true)
     {
         $out = [];
         foreach ($state as $uuid => $s) {
@@ -613,12 +618,12 @@ class EventVOX_Lists
                     $text = sprintf(__('vanaf %s', 'eventvox'), self::price($s['min']));
                 }
                 $html = '<span class="eventvox-meta eventvox-from">' . esc_html($text) . '</span>';
-                if ($s['left'] !== null && $s['left'] > 0 && $s['left'] <= 20) {
+                if ($with_left && $s['left'] !== null && $s['left'] > 0 && $s['left'] <= 20) {
                     $html .= '<span class="eventvox-badge">' . esc_html($s['left'] === 1 ? __('Nog 1 ticket', 'eventvox')
                         /* translators: %d: tickets left */
                         : sprintf(__('Nog %d tickets', 'eventvox'), $s['left'])) . '</span>';
                 }
-                if (self::last_chance($s['ends'] ?? null)) {
+                if ($with_last && self::last_chance($s['ends'] ?? null)) {
                     $html .= '<span class="eventvox-badge eventvox-badge-last">' . esc_html__('Laatste kans', 'eventvox') . '</span>';
                 }
                 $out[$uuid] = $html;
