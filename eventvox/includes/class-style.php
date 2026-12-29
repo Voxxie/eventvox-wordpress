@@ -67,6 +67,36 @@ class EventVOX_Style
         return $style ?: null;
     }
 
+    /**
+     * The buttons of the lists (CSS custom properties on their box): the accent of the site's style as background, a
+     * readable text colour on it (white, or dark on a light accent) and the corner radius; '' without a style, then
+     * eventvox.css gives a dark button with white text. So the theme's link colour never makes the text unreadable.
+     */
+    public static function button_vars()
+    {
+        $style = self::current() ?: [];
+        $vars = '';
+        $accent = self::hex($style['a'] ?? '');
+        if ($accent !== '') {
+            $vars .= '--evx-btn:' . $accent . ';--evx-btn-text:' . (self::luminance($accent) > 0.5 ? '#111111' : '#ffffff') . ';';
+        }
+        if (isset($style['r'])) {
+            $vars .= '--evx-btn-radius:' . (int) $style['r'] . 'px;';
+        }
+        return $vars;
+    }
+
+    /** Relative luminance of a #rrggbb colour (0 black, 1 white) */
+    public static function luminance($hex)
+    {
+        $out = 0;
+        foreach ([0.2126, 0.7152, 0.0722] as $i => $weight) {
+            $c = hexdec(substr($hex, 1 + 2 * $i, 2)) / 255;
+            $out += $weight * ($c <= 0.03928 ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4));
+        }
+        return $out;
+    }
+
     /** ?stijl= for a frame: the JSON of the style, or '' */
     public static function param()
     {

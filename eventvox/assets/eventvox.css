@@ -84,9 +84,31 @@
 .eventvox-card .eventvox-actions {
     padding: 0.5em 0.9em 0.9em;
 }
-.eventvox-button {
+/* The buttons of the lists: their own look, so a theme's link colour (or WordPress' grey button) never leaves dark text
+   on a dark button. The colour and corners come from Instellingen > EventVOX > Uiterlijk (--evx-btn*, set by
+   EventVOX_Style::button_vars on the list's box); without a style a dark button with white text. */
+.eventvox a.eventvox-button,
+.eventvox a.eventvox-button:visited {
     display: inline-block;
+    padding: 0.6em 1.3em;
+    border: 0;
+    border-radius: var(--evx-btn-radius, 4px);
+    background: var(--evx-btn, #32373c);
+    color: var(--evx-btn-text, #ffffff);
+    font-weight: 600;
+    line-height: 1.3;
     text-decoration: none;
+    box-shadow: none;
+}
+.eventvox a.eventvox-button:hover,
+.eventvox a.eventvox-button:focus {
+    color: var(--evx-btn-text, #ffffff);
+    filter: brightness(0.92);
+    text-decoration: none;
+}
+.eventvox a.eventvox-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 /* Sponsors: a grid of logos; higher packages get larger tiles */
 .eventvox-sponsors-heading {

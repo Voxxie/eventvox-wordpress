@@ -88,6 +88,9 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* De knoppen van de lijsten (Komende events, Aanbod, Pick-Up rondes, Vrijwilliger worden) hebben een eigen opmaak in de
+  kleur en hoeken van Instellingen > EventVOX > Uiterlijk, met witte of donkere tekst (wat leesbaar is). Een thema
+  maakte de tekst soms even donker als de knop.
 * Komende events: `weergave="kaarten"` of `weergave="compact"` (ook in het blok en de widget), en `niet="..."` om
   events weg te laten op naam of ID.
 * Tekstgrootte in de stijl van je site (Instellingen > EventVOX > Uiterlijk): de webshop, de vrijwilligerspagina en het
