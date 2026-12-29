@@ -36,6 +36,13 @@
 .eventvox-actions {
     margin: 0;
 }
+/* knop_uitlijning="midden" / "rechts": the button below a list */
+.eventvox-actions-midden {
+    text-align: center;
+}
+.eventvox-actions-rechts {
+    text-align: right;
+}
 /* Events, weergave="compact": one line each, the date in a fixed column */
 .eventvox-compact .eventvox-item {
     align-items: baseline;

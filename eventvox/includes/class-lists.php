@@ -2,7 +2,7 @@
 /**
  * The small blocks of EventVOX information for a page or a sidebar, drawn on this server from the public API:
  *
- * [eventvox_events aantal="5" knop="Bekijk alle events" bron="" leeg="" event="" niet="" weergave="lijst"]
+ * [eventvox_events aantal="5" knop="Bekijk alle events" bron="" leeg="" event="" niet="" weergave="lijst" knop_uitlijning="midden"]
  *                                                         coming events on sale, each linking to the shop, with "vanaf € 3,50"
  *                                                         or Uitverkocht from the offer; leeg="..." the text when nothing is
  *                                                         on sale; event="<id>[,<id>]" only those events; niet="..." leaves
@@ -62,10 +62,10 @@ class EventVOX_Lists
         add_shortcode('eventvox_events', function ($atts) {
             $hide = self::hide_empty($atts);
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
-                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => ''], $atts, 'eventvox_events');
+                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => ''], $atts, 'eventvox_events');
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
                 'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
-                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst']]);
+                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -247,9 +247,26 @@ class EventVOX_Lists
         return '<p class="eventvox-notice">' . esc_html($text) . '</p>';
     }
 
-    private static function button($url, $label)
+    /** knop_uitlijning="...": links (standard), midden or rechts, as a class for the button's paragraph; '' for links */
+    public static function button_align($value)
     {
-        return sprintf('<p class="eventvox-actions"><a class="eventvox-button wp-element-button" href="%s">%s</a></p>', esc_url($url), esc_html($label));
+        $value = strtolower(trim((string) $value));
+        return in_array($value, ['midden', 'rechts'], true) ? ' eventvox-actions-' . $value : '';
+    }
+
+    /** The positions of the button to choose from in a block or widget */
+    public static function button_align_choices()
+    {
+        return [
+            ['value' => 'links', 'label' => __('Links', 'eventvox')],
+            ['value' => 'midden', 'label' => __('In het midden', 'eventvox')],
+            ['value' => 'rechts', 'label' => __('Rechts', 'eventvox')],
+        ];
+    }
+
+    private static function button($url, $label, $align = '')
+    {
+        return sprintf('<p class="eventvox-actions' . esc_attr($align) . '"><a class="eventvox-button wp-element-button" href="%s">%s</a></p>', esc_url($url), esc_html($label));
     }
 
     private static function wrap($kind, $content)
@@ -395,7 +412,7 @@ class EventVOX_Lists
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
         $list = ['lijst' => 'eventvox-list', 'kaarten' => 'eventvox-cards', 'compact' => 'eventvox-list eventvox-compact'][$view];
         return $note . self::wrap('events', '<ul class="' . $list . '">' . $items . '</ul>'
-            . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label));
+            . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label, self::button_align($args['button_align'] ?? '')));
     }
 
     /**
