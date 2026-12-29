@@ -11,7 +11,11 @@
  *                                                         image on top, a Kopen button each, kooptekst="..." for another
  *                                                         text, uitverkocht_tekst="..." instead of Bekijken when sold out)
  *                                                         or "compact" (one line each:
- *                                                         date and name, no image)
+ *                                                         date and name, no image); kolommen="1".."4" cards side by side;
+ *                                                         knop_uitlijning="midden|rechts"; without an image a tile with
+ *                                                         the date; "Nog 12 tickets" when 20 or fewer are left; the
+ *                                                         events for search engines as schema.org JSON-LD
+ *                                                         (zoekmachines="nee": not)
  * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen" bron=""]
  *                                                         what is on sale (EventVOX's page Aanbod): per event the ticket
  *                                                         types anyone may buy with price and Nog 12 / Uitverkocht, a
@@ -62,10 +66,10 @@ class EventVOX_Lists
         add_shortcode('eventvox_events', function ($atts) {
             $hide = self::hide_empty($atts);
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
-                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => ''], $atts, 'eventvox_events');
+                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => '', 'zoekmachines' => 'ja'], $atts, 'eventvox_events');
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
                 'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
-                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen']]);
+                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen'], 'seo' => $atts['zoekmachines']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -374,7 +378,8 @@ class EventVOX_Lists
         }
         $note = self::event_note($args['event'] ?? '');
         $page = EventVOX_Settings::page_link('shop_page');
-        $prices = self::prices($tenant);
+        $state = self::offer_state($tenant);
+        $prices = self::prices($state);
         if (!$events) {
             return $note . self::nothing('events', $args, __('Er staan op dit moment geen events in de verkoop.', 'eventvox'));
         }
@@ -399,7 +404,9 @@ class EventVOX_Lists
             if ($view === 'kaarten') {
                 // A card: the image on top (or a plain area with the date), the text, and a button to buy
                 $items .= '<li class="eventvox-card">'
-                    . ($image !== '' ? '<a class="eventvox-card-image" href="' . esc_url($link) . '" tabindex="-1" aria-hidden="true"><img src="' . esc_url($image) . '" alt="" loading="lazy"></a>' : '')
+                    . ($image !== '' ? '<a class="eventvox-card-image" href="' . esc_url($link) . '" tabindex="-1" aria-hidden="true"><img src="' . esc_url($image) . '" alt="" loading="lazy"></a>'
+                        // No image: a tile with the date, so the card does not look empty
+                        : ($start ? '<a class="eventvox-card-image" href="' . esc_url($link) . '" tabindex="-1" aria-hidden="true">' . self::date_tile($start, 'eventvox-datetile-card') . '</a>' : ''))
                     . '<div class="eventvox-text">'
                     . '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
                     . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
@@ -407,13 +414,13 @@ class EventVOX_Lists
                     . ($prices[$uuid] ?? '')
                     . '</div>'
                     // Sold out: no Kopen, only a look (or an own text, e.g. Wachtlijst)
-                    . self::button($link, strpos($prices[$uuid] ?? '', 'eventvox-soldout') !== false ? $soldout : $buy)
+                    . self::button($link, ($state[$uuid]['status'] ?? '') === 'sold_out' ? $soldout : $buy)
                     . '</li>';
                 continue;
             }
             $items .= '<li class="eventvox-item">'
-                . (!empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https'
-                    ? '<img class="eventvox-image" src="' . esc_url($event['image_url']) . '" alt="" loading="lazy">' : '')
+                . ($image !== '' ? '<img class="eventvox-image" src="' . esc_url($image) . '" alt="" loading="lazy">'
+                    : ($start ? self::date_tile($start, 'eventvox-image') : ''))
                 . '<div class="eventvox-text">'
                 . '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
                 . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
@@ -428,7 +435,9 @@ class EventVOX_Lists
         if ($view === 'kaarten' && $columns >= 1 && $columns <= 4) {
             $list .= ' eventvox-cards-' . $columns;
         }
-        return $note . self::wrap('events', '<ul class="' . $list . '">' . $items . '</ul>'
+        // For search engines (zoekmachines="nee": not), once per event on the page
+        $seo = !array_key_exists('seo', $args) || self::yes($args['seo'], true) ? self::structured_data($events, $state, $tenant, $page) : '';
+        return $note . $seo . self::wrap('events', '<ul class="' . $list . '">' . $items . '</ul>'
             . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label, self::button_align($args['button_align'] ?? '')));
     }
 
@@ -498,12 +507,13 @@ class EventVOX_Lists
     }
 
     /**
-     * Per event of the offer a line "vanaf € 3,50" (the lowest price of what can still be bought), or Uitverkocht
-     * when everything anyone may buy is sold out; nothing when EventVOX does not answer (an older EventVOX) or the
-     * event has only tickets for members
-     * @return array event uuid => HTML
+     * Per event of the offer what a visitor without an account can buy (GET /public/shop/{tenant}/offer):
+     * status buy (with the lowest price, whether a free ticket is among them, and how many are left: null when one of
+     * the types has no limit), soon (the sale starts later: soon = when) or sold_out. Events with only tickets for
+     * members, or none at all, are not in it; [] when EventVOX does not answer (an older EventVOX).
+     * @return array event uuid => ['status' => ..., 'min' => cents|null, 'free' => bool, 'left' => int|null, 'soon' => date]
      */
-    private static function prices($tenant)
+    private static function offer_state($tenant)
     {
         $answer = EventVOX_API::get('/public/shop/' . $tenant . '/offer', 60);
         if (is_wp_error($answer)) {
@@ -511,29 +521,144 @@ class EventVOX_Lists
         }
         $out = [];
         foreach ($answer['events'] ?? [] as $event) {
+            $uuid = (string) ($event['event_uuid'] ?? '');
             $types = $event['ticket_types'] ?? [];
             $buyable = array_filter($types, function ($t) { return !empty($t['can_buy']); });
             if ($buyable) {
                 $paid = array_filter(array_map(function ($t) { return (int) ($t['price_cents'] ?? 0); }, $buyable));
-                $free = count($paid) < count($buyable);
-                if (!$paid) {
-                    $text = __('Gratis', 'eventvox');
-                } elseif ($free) {
-                    /* translators: %s: lowest price, e.g. € 3,50 */
-                    $text = sprintf(__('gratis, of vanaf %s', 'eventvox'), self::price(min($paid)));
-                } else {
-                    /* translators: %s: lowest price, e.g. € 3,50 */
-                    $text = sprintf(__('vanaf %s', 'eventvox'), self::price(min($paid)));
+                $left = 0;
+                foreach ($buyable as $t) {
+                    if (!isset($t['available']) || $t['available'] === null) {
+                        $left = null;
+                        break;
+                    }
+                    $left += max(0, (int) $t['available']);
                 }
-                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-from">' . esc_html($text) . '</span>';
+                $out[$uuid] = ['status' => 'buy', 'min' => $paid ? min($paid) : 0, 'free' => count($paid) < count($buyable), 'left' => $left, 'soon' => null];
             } elseif ($soon = array_filter(array_column(array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'not_on_sale'; }), 'sale_starts_at'))) {
-                /* translators: %s: date the sale starts */
-                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta">' . esc_html(sprintf(__('Te koop vanaf %s', 'eventvox'), self::when(min($soon), null, false))) . '</span>';
+                $out[$uuid] = ['status' => 'soon', 'min' => null, 'free' => false, 'left' => null, 'soon' => min($soon)];
             } elseif ($types && array_filter($types, function ($t) { return ($t['reason'] ?? '') === 'sold_out'; })) {
-                $out[(string) ($event['event_uuid'] ?? '')] = '<span class="eventvox-meta eventvox-soldout">' . esc_html__('Uitverkocht', 'eventvox') . '</span>';
+                $out[$uuid] = ['status' => 'sold_out', 'min' => null, 'free' => false, 'left' => 0, 'soon' => null];
             }
         }
         return $out;
+    }
+
+    /**
+     * Per event a line "vanaf € 3,50" (the lowest price of what can still be bought), Te koop vanaf ... or Uitverkocht,
+     * and "Nog 12 tickets" when 20 or fewer are left; nothing for an event that is not in $state
+     * @return array event uuid => HTML
+     */
+    private static function prices(array $state)
+    {
+        $out = [];
+        foreach ($state as $uuid => $s) {
+            if ($s['status'] === 'buy') {
+                if (!$s['min']) {
+                    $text = __('Gratis', 'eventvox');
+                } elseif ($s['free']) {
+                    /* translators: %s: lowest price, e.g. € 3,50 */
+                    $text = sprintf(__('gratis, of vanaf %s', 'eventvox'), self::price($s['min']));
+                } else {
+                    /* translators: %s: lowest price, e.g. € 3,50 */
+                    $text = sprintf(__('vanaf %s', 'eventvox'), self::price($s['min']));
+                }
+                $html = '<span class="eventvox-meta eventvox-from">' . esc_html($text) . '</span>';
+                if ($s['left'] !== null && $s['left'] > 0 && $s['left'] <= 20) {
+                    $html .= '<span class="eventvox-badge">' . esc_html($s['left'] === 1 ? __('Nog 1 ticket', 'eventvox')
+                        /* translators: %d: tickets left */
+                        : sprintf(__('Nog %d tickets', 'eventvox'), $s['left'])) . '</span>';
+                }
+                $out[$uuid] = $html;
+            } elseif ($s['status'] === 'soon') {
+                /* translators: %s: date the sale starts */
+                $out[$uuid] = '<span class="eventvox-meta">' . esc_html(sprintf(__('Te koop vanaf %s', 'eventvox'), self::when($s['soon'], null, false))) . '</span>';
+            } else {
+                $out[$uuid] = '<span class="eventvox-meta eventvox-soldout">' . esc_html__('Uitverkocht', 'eventvox') . '</span>';
+            }
+        }
+        return $out;
+    }
+
+    /** A tile with the day and month (an event without an image): "19" above "feb", in the accent colour */
+    private static function date_tile($start, $class)
+    {
+        try {
+            $tz = new DateTimeZone(self::TIMEZONE);
+            $ts = (new DateTimeImmutable((string) $start, $tz))->getTimestamp();
+        } catch (Exception $e) {
+            return '';
+        }
+        return '<span class="eventvox-datetile ' . esc_attr($class) . '" aria-hidden="true"><span class="eventvox-datetile-day">'
+            . esc_html(wp_date('j', $ts, $tz)) . '</span><span class="eventvox-datetile-month">' . esc_html(wp_date('M', $ts, $tz)) . '</span></span>';
+    }
+
+    /**
+     * The events for search engines (schema.org Event as JSON-LD): name, dates, place, image, the shop link, and the
+     * offer (lowest price, in stock, sold out or from when). Each event once per page, also with more lists on it.
+     */
+    private static function structured_data(array $events, array $state, $tenant, $page)
+    {
+        static $done = [];
+        $tz = new DateTimeZone(self::TIMEZONE);
+        $iso = function ($value) use ($tz) {
+            try {
+                return $value ? (new DateTimeImmutable((string) $value, $tz))->format('c') : null;
+            } catch (Exception $e) {
+                return null;
+            }
+        };
+        $shop = EventVOX_API::get('/public/shop/' . $tenant);
+        $organizer = !is_wp_error($shop) && !empty($shop['name']) ? ['@type' => 'Organization', 'name' => (string) $shop['name'], 'url' => home_url('/')] : null;
+        $graph = [];
+        foreach ($events as $event) {
+            $uuid = (string) ($event['event_uuid'] ?? '');
+            $start = $iso($event['startdatetime'] ?? null);
+            if ($uuid === '' || isset($done[$uuid]) || !$start || trim((string) ($event['name'] ?? '')) === '') {
+                continue;
+            }
+            $done[$uuid] = true;
+            // A plain link (without the style and the way back): to this site's shop page, else to EventVOX
+            $url = $page ? add_query_arg('evx_event', rawurlencode($uuid), $page) : EventVOX_Settings::app_link('shop/buy', ['t' => $tenant, 'event' => $uuid]);
+            $item = ['@type' => 'Event', 'name' => (string) $event['name'], 'startDate' => $start, 'url' => $url,
+                'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode'];
+            if ($end = $iso($event['enddatetime'] ?? null)) {
+                $item['endDate'] = $end;
+            }
+            if (!empty($event['location'])) {
+                $item['location'] = ['@type' => 'Place', 'name' => (string) $event['location'], 'address' => (string) $event['location']];
+            }
+            if (!empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https') {
+                $item['image'] = [(string) $event['image_url']];
+            }
+            if ($organizer) {
+                $item['organizer'] = $organizer;
+            }
+            $s = $state[$uuid] ?? null;
+            if ($s) {
+                $offer = ['@type' => 'Offer', 'url' => $url, 'priceCurrency' => 'EUR'];
+                if ($s['status'] === 'buy') {
+                    // The lowest price: 0 when a free ticket is among them
+                    $offer['price'] = number_format(($s['free'] ? 0 : (int) $s['min']) / 100, 2, '.', '');
+                    $offer['availability'] = $s['left'] !== null && $s['left'] <= 20 ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock';
+                } elseif ($s['status'] === 'soon') {
+                    $offer['availability'] = 'https://schema.org/PreOrder';
+                    if ($from = $iso($s['soon'])) {
+                        $offer['validFrom'] = $from;
+                    }
+                } else {
+                    $offer['availability'] = 'https://schema.org/SoldOut';
+                }
+                $item['offers'] = $offer;
+            }
+            $graph[] = $item;
+        }
+        if (!$graph) {
+            return '';
+        }
+        // JSON_HEX_TAG: no "</script>" can end the block early
+        return '<script type="application/ld+json">' . wp_json_encode(['@context' => 'https://schema.org', '@graph' => $graph],
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
     }
 
     /** What is on sale for visitors without an account (GET /public/shop/{tenant}/offer) */
