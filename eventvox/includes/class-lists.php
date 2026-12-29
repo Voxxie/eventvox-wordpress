@@ -8,7 +8,9 @@
  *                                                         on sale; event="<id>[,<id>]" only those events; niet="..." leaves
  *                                                         events out: per comma an event ID (or shop link), or the start of
  *                                                         a name; weergave="lijst" (image left), "kaarten" (a grid of cards,
- *                                                         image on top, a Kopen button each) or "compact" (one line each:
+ *                                                         image on top, a Kopen button each, kooptekst="..." for another
+ *                                                         text, uitverkocht_tekst="..." instead of Bekijken when sold out)
+ *                                                         or "compact" (one line each:
  *                                                         date and name, no image)
  * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen" bron=""]
  *                                                         what is on sale (EventVOX's page Aanbod): per event the ticket
@@ -60,10 +62,10 @@ class EventVOX_Lists
         add_shortcode('eventvox_events', function ($atts) {
             $hide = self::hide_empty($atts);
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
-                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => ''], $atts, 'eventvox_events');
+                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => ''], $atts, 'eventvox_events');
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
                 'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
-                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst']]);
+                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -349,6 +351,7 @@ class EventVOX_Lists
         }
         $view = self::event_view($args['view'] ?? '');
         $buy = trim((string) ($args['buy_text'] ?? '')) ?: __('Kopen', 'eventvox');
+        $soldout = trim((string) ($args['soldout_text'] ?? '')) ?: __('Bekijken', 'eventvox');
         $items = '';
         foreach ($events as $event) {
             $uuid = (string) ($event['event_uuid'] ?? '');
@@ -374,8 +377,8 @@ class EventVOX_Lists
                     . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
                     . ($prices[$uuid] ?? '')
                     . '</div>'
-                    // Sold out: no Kopen, only a look
-                    . self::button($link, strpos($prices[$uuid] ?? '', 'eventvox-soldout') !== false ? __('Bekijken', 'eventvox') : $buy)
+                    // Sold out: no Kopen, only a look (or an own text, e.g. Wachtlijst)
+                    . self::button($link, strpos($prices[$uuid] ?? '', 'eventvox-soldout') !== false ? $soldout : $buy)
                     . '</li>';
                 continue;
             }

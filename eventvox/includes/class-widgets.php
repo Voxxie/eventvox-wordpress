@@ -127,6 +127,8 @@ class EventVOX_Widget_Events extends EventVOX_Widget
             'event' => [__('Alleen dit evenement', 'eventvox'), '', 'event'],
             'exclude' => [__('Niet tonen: evenementen waarvan de naam begint met (of hun ID), met komma\'s', 'eventvox'), '', 'text'],
             'view' => [__('Weergave', 'eventvox'), 'lijst', 'view'],
+            'buy_text' => [__('Kaarten: tekst van de knop (leeg: Kopen)', 'eventvox'), '', 'text'],
+            'soldout_text' => [__('Kaarten: tekst als het uitverkocht is (leeg: Bekijken)', 'eventvox'), '', 'text'],
             'limit' => [__('Aantal events', 'eventvox'), 5, 'number'],
             'button' => [__('Tekst van de knop', 'eventvox'), __('Naar de webshop', 'eventvox'), 'text'],
             'empty' => [__('Tekst als er niets te koop is (leeg: standaard)', 'eventvox'), '', 'text'],
