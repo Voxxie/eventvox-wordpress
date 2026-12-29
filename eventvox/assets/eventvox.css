@@ -1,4 +1,27 @@
 /* EventVOX lists (events, Pick-Up rounds, volunteer call, sponsors). Plain and small, so the theme's fonts and colours lead. */
+/* Many themes indent every list in the content (.entry-content ul { padding-left: 2em }) or draw their own bullet
+   (li::before): stronger than the rules below, so on a phone the cards stood off-centre. Our lists are no bullet lists. */
+.eventvox ul.eventvox-list,
+.eventvox ul.eventvox-cards {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    list-style: none !important;
+}
+.eventvox ul.eventvox-list > li,
+.eventvox ul.eventvox-cards > li {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    list-style: none !important;
+}
+.eventvox ul.eventvox-list > li::before,
+.eventvox ul.eventvox-cards > li::before,
+.eventvox ul.eventvox-list > li::marker,
+.eventvox ul.eventvox-cards > li::marker {
+    content: none !important;
+    display: none !important;
+}
 .eventvox-list {
     list-style: none;
     margin: 0 0 1em;
@@ -67,7 +90,8 @@
     margin: 0 0 1em;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
+    /* min(): on a phone narrower than 14em one card fits the width, never wider */
+    grid-template-columns: repeat(auto-fill, minmax(min(14em, 100%), 1fr));
     gap: 1.25em;
 }
 /* kolommen="1".."4": that many side by side on a wide screen, at most 2 on a tablet, 1 on a phone */

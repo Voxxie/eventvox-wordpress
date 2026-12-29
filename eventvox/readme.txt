@@ -98,6 +98,8 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Komende events en de andere lijsten staan op een telefoon weer in het midden: sommige thema's laten elke lijst op de
+  pagina inspringen (of zetten er een opsommingsteken voor), en dat schoof de kaarten naar rechts.
 * Komende events als agenda: `alle="ja"` (blok en widget: *Ook events zonder tickets*) toont ook de gepubliceerde
   events zonder tickets in de verkoop, zonder prijs en knop. Werkt met een EventVOX die dat kent; anders blijven het de
   events in de verkoop.
