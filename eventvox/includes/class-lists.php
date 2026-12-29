@@ -398,12 +398,16 @@ class EventVOX_Lists
             $name = $sale ? '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
                 : '<span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>';
             $start = $event['startdatetime'] ?? null;
+            // Vandaag / Morgen / Nu bezig, and for an event not in the shop the description to fold open
+            $day = self::day_badge($start, $event['enddatetime'] ?? null);
+            $more = $sale ? '' : self::more_info($event);
             $image = !empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https' ? $event['image_url'] : '';
             if ($view === 'compact') {
                 // One line: the date, the name as link, and the price or Uitverkocht
                 $items .= '<li class="eventvox-item">'
                     . ($start ? '<span class="eventvox-date">' . esc_html(self::when($start, null, false)) . '</span>' : '')
                     . $name
+                    . $day
                     . ($prices[$uuid] ?? '')
                     . '</li>';
                 continue;
@@ -417,8 +421,10 @@ class EventVOX_Lists
                     . '<div class="eventvox-text">'
                     . $name
                     . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
+                    . $day
                     . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
                     . ($prices[$uuid] ?? '')
+                    . $more
                     . '</div>'
                     // Sold out: no Kopen, only a look (or an own text, e.g. Wachtlijst)
                     . ($sale ? self::button($link, ($state[$uuid]['status'] ?? '') === 'sold_out' ? $soldout : $buy) : '')
@@ -431,8 +437,10 @@ class EventVOX_Lists
                 . '<div class="eventvox-text">'
                 . $name
                 . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
+                . $day
                 . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
                 . ($sale ? ($prices[$uuid] ?? '') : '')
+                . $more
                 . '</div></li>';
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
@@ -592,6 +600,54 @@ class EventVOX_Lists
     {
         return $link !== '' ? '<a class="eventvox-card-image" href="' . esc_url($link) . '" tabindex="-1" aria-hidden="true">' . $html . '</a>'
             : '<span class="eventvox-card-image" aria-hidden="true">' . $html . '</span>';
+    }
+
+    /**
+     * A label for an event that is near: Nu bezig (started, not over), Vandaag or Morgen (by the date in the
+     * Netherlands); '' otherwise. With a page cache it is as fresh as the cached page.
+     */
+    private static function day_badge($start, $end)
+    {
+        if (!$start) {
+            return '';
+        }
+        try {
+            $tz = new DateTimeZone(self::TIMEZONE);
+            $now = new DateTimeImmutable('now', $tz);
+            $from = new DateTimeImmutable((string) $start, $tz);
+            $until = $end ? new DateTimeImmutable((string) $end, $tz) : null;
+        } catch (Exception $e) {
+            return '';
+        }
+        if ($from <= $now && $until && $until > $now) {
+            $text = __('Nu bezig', 'eventvox');
+        } elseif ($from->format('Y-m-d') === $now->format('Y-m-d')) {
+            $text = __('Vandaag', 'eventvox');
+        } elseif ($from->format('Y-m-d') === $now->modify('+1 day')->format('Y-m-d')) {
+            $text = __('Morgen', 'eventvox');
+        } else {
+            return '';
+        }
+        return '<span class="eventvox-badge eventvox-badge-day">' . esc_html($text) . '</span>';
+    }
+
+    /**
+     * For an event not in the shop (alle="ja"), which has no page to go to: its description to fold open under
+     * "Meer informatie" (the HTML from EventVOX, filtered again with wp_kses_post; else the plain text). '' without one.
+     */
+    private static function more_info(array $event)
+    {
+        $html = trim((string) ($event['description_html'] ?? ''));
+        $body = $html !== '' ? wp_kses_post($html) : '';
+        if (trim(wp_strip_all_tags($body)) === '') {
+            $text = trim((string) ($event['description'] ?? ''));
+            if ($text === '') {
+                return '';
+            }
+            $body = '<p>' . nl2br(esc_html($text)) . '</p>';
+        }
+        return '<details class="eventvox-more"><summary>' . esc_html__('Meer informatie', 'eventvox') . '</summary>'
+            . '<div class="eventvox-more-text">' . $body . '</div></details>';
     }
 
     /** Whether an event is in the shop: on_sale from EventVOX (alle="ja"), else every event in the list is */
