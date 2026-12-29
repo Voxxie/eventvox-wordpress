@@ -253,7 +253,9 @@ class EventVOX_Lists
     private static function wrap($kind, $content)
     {
         wp_enqueue_style('eventvox');
-        return '<div class="eventvox eventvox-' . esc_attr($kind) . '">' . $content . '</div>';
+        // The buttons in the colour and corners of the site's style (Instellingen > EventVOX > Uiterlijk)
+        $vars = EventVOX_Style::button_vars();
+        return '<div class="eventvox eventvox-' . esc_attr($kind) . '"' . ($vars !== '' ? ' style="' . esc_attr($vars) . '"' : '') . '>' . $content . '</div>';
     }
 
     /** The views of the events list: lijst (image left), kaarten (a grid of cards), compact (one line each) */
