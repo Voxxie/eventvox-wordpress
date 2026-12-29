@@ -2,10 +2,14 @@
 /**
  * The small blocks of EventVOX information for a page or a sidebar, drawn on this server from the public API:
  *
- * [eventvox_events aantal="5" knop="Bekijk alle events" bron="" leeg="" event=""]
+ * [eventvox_events aantal="5" knop="Bekijk alle events" bron="" leeg="" event="" niet="" weergave="lijst"]
  *                                                         coming events on sale, each linking to the shop, with "vanaf € 3,50"
  *                                                         or Uitverkocht from the offer; leeg="..." the text when nothing is
- *                                                         on sale; event="<id>[,<id>]" only those events
+ *                                                         on sale; event="<id>[,<id>]" only those events; niet="..." leaves
+ *                                                         events out: per comma an event ID (or shop link), or the start of
+ *                                                         a name; weergave="lijst" (image left), "kaarten" (a grid of cards,
+ *                                                         image on top, a Kopen button each) or "compact" (one line each:
+ *                                                         date and name, no image)
  * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen" bron=""]
  *                                                         what is on sale (EventVOX's page Aanbod): per event the ticket
  *                                                         types anyone may buy with price and Nog 12 / Uitverkocht, a
@@ -55,9 +59,11 @@ class EventVOX_Lists
     {
         add_shortcode('eventvox_events', function ($atts) {
             $hide = self::hide_empty($atts);
-            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => ''], $atts, 'eventvox_events');
+            $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
+                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => ''], $atts, 'eventvox_events');
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
-                'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam']]);
+                'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
+                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -250,6 +256,60 @@ class EventVOX_Lists
         return '<div class="eventvox eventvox-' . esc_attr($kind) . '">' . $content . '</div>';
     }
 
+    /** The views of the events list: lijst (image left), kaarten (a grid of cards), compact (one line each) */
+    const EVENT_VIEWS = ['lijst', 'kaarten', 'compact'];
+
+    /** The views to choose from in a block or widget */
+    public static function event_view_choices()
+    {
+        return [
+            ['value' => 'lijst', 'label' => __('Lijst (afbeelding links)', 'eventvox')],
+            ['value' => 'kaarten', 'label' => __('Kaarten (afbeelding boven, met een knop)', 'eventvox')],
+            ['value' => 'compact', 'label' => __('Compact (datum en naam op één regel)', 'eventvox')],
+        ];
+    }
+
+    /** weergave="...": one of EVENT_VIEWS, else lijst */
+    public static function event_view($value)
+    {
+        $value = strtolower(trim((string) $value));
+        return in_array($value, self::EVENT_VIEWS, true) ? $value : 'lijst';
+    }
+
+    /**
+     * niet="...": per comma an event ID (or its shop link), or else the start of a name (upper and lower case alike)
+     * @return array [ids, name starts]
+     */
+    public static function exclusions($value)
+    {
+        $ids = [];
+        $names = [];
+        foreach (array_filter(array_map('trim', explode(',', (string) $value)), 'strlen') as $part) {
+            $id = EventVOX_Settings::event_id($part);
+            if ($id !== '') {
+                $ids[] = $id;
+            } else {
+                $names[] = $part;
+            }
+        }
+        return [$ids, $names];
+    }
+
+    /** Whether niet="..." leaves this event out */
+    private static function excluded(array $event, array $ids, array $names)
+    {
+        if (in_array(strtolower((string) ($event['event_uuid'] ?? '')), $ids, true)) {
+            return true;
+        }
+        $name = trim((string) ($event['name'] ?? ''));
+        foreach ($names as $start) {
+            if (mb_stripos($name, $start) === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function events(array $args = [])
     {
         $tenant = EventVOX_Settings::tenant();
@@ -258,8 +318,9 @@ class EventVOX_Lists
         }
         // Only some events (event="<id>,<id>"): asked from a longer list, then the chosen ones
         $only = array_values(array_filter(array_map([EventVOX_Settings::class, 'event_id'], explode(',', (string) ($args['event'] ?? '')))));
+        [$not_ids, $not_names] = self::exclusions($args['exclude'] ?? '');
         $limit = self::limit($args['limit'] ?? 5);
-        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only ? 50 : $limit));
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only || $not_ids || $not_names ? 50 : $limit));
         if (is_wp_error($answer)) {
             return self::problem($answer);
         }
@@ -272,17 +333,50 @@ class EventVOX_Lists
             // event_naam="Mini-Gestel": only the events whose name begins with it (this year's, and the next once on sale)
             $events = array_slice(self::events_named($args['event_name']), 0, $limit);
         }
+        if ($not_ids || $not_names) {
+            // niet="...": those left out, then as many as asked
+            $events = array_slice(array_values(array_filter($events, function ($e) use ($not_ids, $not_names) {
+                return !self::excluded($e, $not_ids, $not_names);
+            })), 0, $limit);
+        }
         $note = self::event_note($args['event'] ?? '');
         $page = EventVOX_Settings::page_link('shop_page');
         $prices = self::prices($tenant);
         if (!$events) {
             return $note . self::nothing('events', $args, __('Er staan op dit moment geen events in de verkoop.', 'eventvox'));
         }
+        $view = self::event_view($args['view'] ?? '');
+        $buy = trim((string) ($args['buy_text'] ?? '')) ?: __('Kopen', 'eventvox');
         $items = '';
         foreach ($events as $event) {
             $uuid = (string) ($event['event_uuid'] ?? '');
             $link = self::shop_link($page, $tenant, $uuid, $args);
             $start = $event['startdatetime'] ?? null;
+            $image = !empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https' ? $event['image_url'] : '';
+            if ($view === 'compact') {
+                // One line: the date, the name as link, and the price or Uitverkocht
+                $items .= '<li class="eventvox-item">'
+                    . ($start ? '<span class="eventvox-date">' . esc_html(self::when($start, null, false)) . '</span>' : '')
+                    . '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
+                    . ($prices[$uuid] ?? '')
+                    . '</li>';
+                continue;
+            }
+            if ($view === 'kaarten') {
+                // A card: the image on top (or a plain area with the date), the text, and a button to buy
+                $items .= '<li class="eventvox-card">'
+                    . ($image !== '' ? '<a class="eventvox-card-image" href="' . esc_url($link) . '" tabindex="-1" aria-hidden="true"><img src="' . esc_url($image) . '" alt="" loading="lazy"></a>' : '')
+                    . '<div class="eventvox-text">'
+                    . '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
+                    . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
+                    . (!empty($event['location']) ? '<span class="eventvox-meta">' . esc_html($event['location']) . '</span>' : '')
+                    . ($prices[$uuid] ?? '')
+                    . '</div>'
+                    // Sold out: no Kopen, only a look
+                    . self::button($link, strpos($prices[$uuid] ?? '', 'eventvox-soldout') !== false ? __('Bekijken', 'eventvox') : $buy)
+                    . '</li>';
+                continue;
+            }
             $items .= '<li class="eventvox-item">'
                 . (!empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https'
                     ? '<img class="eventvox-image" src="' . esc_url($event['image_url']) . '" alt="" loading="lazy">' : '')
@@ -294,7 +388,8 @@ class EventVOX_Lists
                 . '</div></li>';
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
-        return $note . self::wrap('events', '<ul class="eventvox-list">' . $items . '</ul>'
+        $list = ['lijst' => 'eventvox-list', 'kaarten' => 'eventvox-cards', 'compact' => 'eventvox-list eventvox-compact'][$view];
+        return $note . self::wrap('events', '<ul class="' . $list . '">' . $items . '</ul>'
             . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label));
     }
 

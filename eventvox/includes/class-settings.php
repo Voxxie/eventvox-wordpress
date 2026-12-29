@@ -356,6 +356,7 @@ class EventVOX_Settings
                         '[eventvox_vrijwilligers]' => __('De aanmeldpagina voor vrijwilligers (iframe).', 'eventvox'),
                         '[eventvox_pickup]' => __('Het Pick-Up aanmeldformulier (iframe).', 'eventvox'),
                         '[eventvox_events aantal="5"]' => __('Lijst met komende events, met een link naar de webshop.', 'eventvox'),
+                        '[eventvox_events weergave="kaarten" niet="Besloten"]' => __('Dezelfde events als kaarten (weergave="lijst", "kaarten" of "compact"), zonder de events waarvan de naam begint met Besloten (niet="…": namen of evenement-ID\'s, met komma\'s).', 'eventvox'),
                         '[eventvox_pickup_rondes aantal="5"]' => __('De Pick-Up rondes die nog plaats hebben, met een aanmeldknop.', 'eventvox'),
                         '[eventvox_vrijwilliger_worden]' => __('Je tekst voor nieuwe vrijwilligers met een aanmeldknop.', 'eventvox'),
                         '[eventvox_sponsoren]' => __('De logo\'s van je sponsoren van dit jaar, per pakket, met een link naar hun site.', 'eventvox'),

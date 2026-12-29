@@ -36,6 +36,54 @@
 .eventvox-actions {
     margin: 0;
 }
+/* Events, weergave="compact": one line each, the date in a fixed column */
+.eventvox-compact .eventvox-item {
+    align-items: baseline;
+    flex-wrap: wrap;
+    padding: 0.35em 0;
+}
+.eventvox-date {
+    flex: 0 0 8.5em;
+    font-size: 0.875em;
+    opacity: 0.75;
+}
+.eventvox-compact .eventvox-title {
+    display: inline;
+    flex: 1 1 10em;
+}
+.eventvox-compact .eventvox-meta {
+    display: inline;
+}
+/* Events, weergave="kaarten": a grid of cards, the image on top, the button at the bottom */
+.eventvox-cards {
+    list-style: none;
+    margin: 0 0 1em;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
+    gap: 1.25em;
+}
+.eventvox-card {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border: 1px solid rgba(127, 127, 127, 0.25);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.eventvox-card-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+.eventvox-card .eventvox-text {
+    flex: 1 1 auto;
+    padding: 0.75em 0.9em 0.25em;
+}
+.eventvox-card .eventvox-actions {
+    padding: 0.5em 0.9em 0.9em;
+}
 .eventvox-button {
     display: inline-block;
     text-decoration: none;
