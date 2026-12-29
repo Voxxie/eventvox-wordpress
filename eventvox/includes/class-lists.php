@@ -70,16 +70,19 @@ class EventVOX_Lists
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
                 'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => '', 'zoekmachines' => 'ja', 'alle' => '',
                 'zonder_tickets_tekst' => '', 'uitverkocht' => 'ja', 'label_tickets' => 'ja', 'label_laatste_kans' => 'ja', 'label_dag' => 'ja',
-                'datumvlak' => 'ja'], $atts, 'eventvox_events');
-            // weergave="zijbalk" without aantal: the next 3
+                'datumvlak' => 'ja', 'eventpagina' => 'ja', 'filter' => ''], $atts, 'eventvox_events');
+            // weergave="zijbalk" without aantal: the next 3; filter="ja" without aantal: 20, so there is something to filter
             if (self::event_view($atts['weergave']) === 'zijbalk' && !isset($raw['aantal'])) {
                 $atts['aantal'] = 3;
+            } elseif (self::yes($atts['filter'], false) && !isset($raw['aantal'])) {
+                $atts['aantal'] = 20;
             }
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
                 'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
                 'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen'], 'seo' => $atts['zoekmachines'], 'all' => $atts['alle'],
                 'no_tickets_text' => $atts['zonder_tickets_tekst'], 'hide_soldout' => !self::yes($atts['uitverkocht'], true),
-                'label_left' => $atts['label_tickets'], 'label_last' => $atts['label_laatste_kans'], 'label_day' => $atts['label_dag'], 'date_tile' => $atts['datumvlak']]);
+                'label_left' => $atts['label_tickets'], 'label_last' => $atts['label_laatste_kans'], 'label_day' => $atts['label_dag'], 'date_tile' => $atts['datumvlak'],
+                'event_page' => $atts['eventpagina'], 'filter' => $atts['filter']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -115,7 +118,7 @@ class EventVOX_Lists
      * when there is one: the page's webshop frame passes ?bron= on, the shop keeps it for the order. Straight to
      * EventVOX: with this page for the way back (?terug=) and, unless $args says no, the style of this site (?stijl=).
      */
-    private static function shop_link($page, $tenant, $uuid, array $args, $path = 'shop/buy')
+    public static function shop_link($page, $tenant, $uuid, array $args, $path = 'shop/buy')
     {
         $bron = EventVOX_Settings::link_bron($args['bron'] ?? '');
         $extra = $bron !== '' ? ['bron' => $bron] : [];
@@ -138,7 +141,7 @@ class EventVOX_Lists
         return $style !== '' ? add_query_arg('stijl', rawurlencode($style), $url) : $url;
     }
 
-    private static function limit($value)
+    public static function limit($value)
     {
         return max(1, min(20, (int) $value ?: 5));
     }
@@ -175,7 +178,7 @@ class EventVOX_Lists
      * Nothing to show: the own text (leeg="..."), else the standard one; leeg="" (hide_empty) nothing at all, so a theme
      * or page does not have to recognise the message
      */
-    private static function nothing($kind, array $args, $standard, $after = '')
+    public static function nothing($kind, array $args, $standard, $after = '')
     {
         if (!empty($args['hide_empty'])) {
             return '';
@@ -185,7 +188,7 @@ class EventVOX_Lists
     }
 
     /** leeg="" in a shortcode (present and empty): show nothing when there is nothing */
-    private static function hide_empty($atts)
+    public static function hide_empty($atts)
     {
         return is_array($atts) && array_key_exists('leeg', $atts) && trim((string) $atts['leeg']) === '';
     }
@@ -233,7 +236,7 @@ class EventVOX_Lists
     }
 
     /** For a site manager only: an event="..." that holds no event ID (it is ignored); '' when fine or for visitors */
-    private static function event_note($value)
+    public static function event_note($value)
     {
         $value = trim((string) $value);
         if ($value === '' || !EventVOX_Settings::admin_notes()) {
@@ -249,7 +252,7 @@ class EventVOX_Lists
     }
 
     /** For a site manager only: why there is nothing (visitors see nothing) */
-    private static function problem($error)
+    public static function problem($error)
     {
         if (!EventVOX_Settings::admin_notes()) {
             return '';
@@ -290,12 +293,12 @@ class EventVOX_Lists
         ];
     }
 
-    private static function button($url, $label, $align = '')
+    public static function button($url, $label, $align = '')
     {
         return sprintf('<p class="eventvox-actions' . esc_attr($align) . '"><a class="eventvox-button wp-element-button" href="%s">%s</a></p>', esc_url($url), esc_html($label));
     }
 
-    private static function wrap($kind, $content)
+    public static function wrap($kind, $content)
     {
         wp_enqueue_style('eventvox');
         // The buttons in the colour and corners of the site's style (Instellingen > EventVOX > Uiterlijk)
@@ -412,24 +415,52 @@ class EventVOX_Lists
         $buy = trim((string) ($args['buy_text'] ?? '')) ?: __('Kopen', 'eventvox');
         $soldout = trim((string) ($args['soldout_text'] ?? '')) ?: __('Bekijken', 'eventvox');
         $no_tickets = trim((string) ($args['no_tickets_text'] ?? ''));
+        // The page of each event on this site (Instellingen > EventVOX > Pagina per event), unless eventpagina="nee"
+        $with_page = self::yes($args['event_page'] ?? '', true);
+        // filter="ja": a search field and a choice of place and month above the list (assets/filter.js)
+        $with_filter = self::yes($args['filter'] ?? '', false) && $view !== 'zijbalk';
+        $tz = new DateTimeZone(self::TIMEZONE);
+        $places = [];
+        $months = [];
         $items = '';
         foreach ($events as $event) {
             $uuid = (string) ($event['event_uuid'] ?? '');
             $link = self::shop_link($page, $tenant, $uuid, $args);
-            // Not in the shop (alle="ja"): the name without a link, no price and no button
+            // Not in the shop (alle="ja"): the name without a link (unless it has a page here), no price and no button
             $sale = self::on_sale($event);
-            $name = $sale ? '<a class="eventvox-title" href="' . esc_url($link) . '">' . esc_html($event['name'] ?? '') . '</a>'
+            $detail = $with_page ? EventVOX_Event_Page::url($event) : null;
+            $target = $detail ?: ($sale ? $link : '');
+            $name = $target !== '' ? '<a class="eventvox-title" href="' . esc_url($target) . '">' . esc_html($event['name'] ?? '') . '</a>'
                 : '<span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>';
             $start = $event['startdatetime'] ?? null;
-            // Vandaag / Morgen / Nu bezig, and for an event not in the shop the description to fold open
+            // Vandaag / Morgen / Nu bezig, and for an event not in the shop (and without a page here) the description to fold open
             $day = $with_day ? self::day_badge($start, $event['enddatetime'] ?? null) : '';
-            $more = $sale ? '' : self::more_info($event);
+            $more = $sale || $detail ? '' : self::more_info($event);
+            // What the filter looks at: the name and the place, the place, and the month
+            $data = '';
+            if ($with_filter) {
+                $place = trim((string) ($event['location'] ?? ''));
+                $month = '';
+                try {
+                    $ts = $start ? (new DateTimeImmutable((string) $start, $tz))->getTimestamp() : null;
+                } catch (Exception $e) {
+                    $ts = null;
+                }
+                if ($ts) {
+                    $month = wp_date('Y-m', $ts, $tz);
+                    $months[$month] = wp_date('F Y', $ts, $tz);
+                }
+                if ($place !== '') {
+                    $places[$place] = true;
+                }
+                $data = ' data-evx-text="' . esc_attr(trim(($event['name'] ?? '') . ' ' . $place)) . '" data-evx-place="' . esc_attr($place) . '" data-evx-month="' . esc_attr($month) . '"';
+            }
             // zonder_tickets_tekst="Vrij toegankelijk": in the place of the price of an event not in the shop
             $free_text = $sale || $no_tickets === '' ? '' : '<span class="eventvox-meta eventvox-no-tickets">' . esc_html($no_tickets) . '</span>';
             $image = !empty($event['image_url']) && wp_parse_url($event['image_url'], PHP_URL_SCHEME) === 'https' ? $event['image_url'] : '';
             if ($view === 'compact') {
                 // One line: the date, the name as link, and the price or Uitverkocht
-                $items .= '<li class="eventvox-item">'
+                $items .= '<li class="eventvox-item"' . $data . '>'
                     . ($start ? '<span class="eventvox-date">' . esc_html(self::when($start, null, false)) . '</span>' : '')
                     . $name
                     . $day
@@ -451,10 +482,10 @@ class EventVOX_Lists
             }
             if ($view === 'kaarten') {
                 // A card: the image on top (or a plain area with the date), the text, and a button to buy
-                $items .= '<li class="eventvox-card">'
-                    . ($image !== '' ? self::card_image($sale ? $link : '', '<img src="' . esc_url($image) . '" alt="" loading="lazy">')
+                $items .= '<li class="eventvox-card"' . $data . '>'
+                    . ($image !== '' ? self::card_image($target, '<img src="' . esc_url($image) . '" alt="" loading="lazy">')
                         // No image: a tile with the date, so the card does not look empty
-                        : ($start && $with_tile ? self::card_image($sale ? $link : '', self::date_tile($start, 'eventvox-datetile-card')) : ''))
+                        : ($start && $with_tile ? self::card_image($target, self::date_tile($start, 'eventvox-datetile-card')) : ''))
                     . '<div class="eventvox-text">'
                     . $name
                     . ($start ? '<span class="eventvox-meta">' . esc_html(self::when($start, $event['enddatetime'] ?? null)) . '</span>' : '')
@@ -469,7 +500,7 @@ class EventVOX_Lists
                     . '</li>';
                 continue;
             }
-            $items .= '<li class="eventvox-item">'
+            $items .= '<li class="eventvox-item"' . $data . '>'
                 . ($image !== '' ? '<img class="eventvox-image" src="' . esc_url($image) . '" alt="" loading="lazy">'
                     : ($start && $with_tile ? self::date_tile($start, 'eventvox-image') : ''))
                 . '<div class="eventvox-text">'
@@ -490,8 +521,37 @@ class EventVOX_Lists
         }
         // For search engines (zoekmachines="nee": not), once per event on the page
         $seo = !array_key_exists('seo', $args) || self::yes($args['seo'], true) ? self::structured_data($events, $state, $tenant, $page) : '';
-        return $note . $seo . self::wrap('events', '<ul class="' . $list . '">' . $items . '</ul>'
+        $filter = $with_filter ? self::filter_bar($places, $months) : '';
+        return $note . $seo . self::wrap('events', $filter . '<ul class="' . $list . '">' . $items . '</ul>'
+            . ($with_filter ? '<p class="eventvox-empty eventvox-filter-none" hidden>' . esc_html__('Geen events gevonden.', 'eventvox') . '</p>' : '')
             . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label, self::button_align($args['button_align'] ?? '')));
+    }
+
+    /**
+     * filter="ja": above the list a search field, and a choice of place and of month when there is more than one
+     * (assets/filter.js hides what does not match; without the script all events stay)
+     */
+    private static function filter_bar(array $places, array $months)
+    {
+        wp_enqueue_script('eventvox-filter', EVENTVOX_URL . 'assets/filter.js', [], EVENTVOX_VERSION, true);
+        $select = function ($class, $label, $all, array $choices) {
+            if (count($choices) < 2) {
+                return '';
+            }
+            $out = '<select class="' . esc_attr($class) . '" aria-label="' . esc_attr($label) . '"><option value="">' . esc_html($all) . '</option>';
+            foreach ($choices as $value => $text) {
+                $out .= '<option value="' . esc_attr((string) $value) . '">' . esc_html((string) $text) . '</option>';
+            }
+            return $out . '</select>';
+        };
+        $place_choices = array_keys($places);
+        natcasesort($place_choices);
+        ksort($months);
+        return '<div class="eventvox-filter" role="search">'
+            . '<input type="search" class="eventvox-filter-text" placeholder="' . esc_attr__('Zoek een event', 'eventvox') . '" aria-label="' . esc_attr__('Zoek een event', 'eventvox') . '">'
+            . $select('eventvox-filter-place', __('Plaats', 'eventvox'), __('Alle plaatsen', 'eventvox'), array_combine($place_choices, $place_choices) ?: [])
+            . $select('eventvox-filter-month', __('Maand', 'eventvox'), __('Alle maanden', 'eventvox'), $months)
+            . '</div>';
     }
 
     /**
@@ -566,7 +626,7 @@ class EventVOX_Lists
      * members, or none at all, are not in it; [] when EventVOX does not answer (an older EventVOX).
      * @return array event uuid => ['status' => ..., 'min' => cents|null, 'free' => bool, 'left' => int|null, 'soon' => date]
      */
-    private static function offer_state($tenant)
+    public static function offer_state($tenant)
     {
         $answer = EventVOX_API::get('/public/shop/' . $tenant . '/offer', 60);
         if (is_wp_error($answer)) {
@@ -605,7 +665,7 @@ class EventVOX_Lists
      * and "Nog 12 tickets" when 20 or fewer are left; nothing for an event that is not in $state
      * @return array event uuid => HTML
      */
-    private static function prices(array $state, $with_left = true, $with_last = true)
+    public static function prices(array $state, $with_left = true, $with_last = true)
     {
         $out = [];
         foreach ($state as $uuid => $s) {
@@ -678,7 +738,7 @@ class EventVOX_Lists
      * A label for an event that is near: Nu bezig (started, not over), Vandaag or Morgen (by the date in the
      * Netherlands); '' otherwise. With a page cache it is as fresh as the cached page.
      */
-    private static function day_badge($start, $end)
+    public static function day_badge($start, $end)
     {
         if (!$start) {
             return '';
@@ -723,13 +783,13 @@ class EventVOX_Lists
     }
 
     /** Whether an event is in the shop: on_sale from EventVOX (alle="ja"), else every event in the list is */
-    private static function on_sale(array $event)
+    public static function on_sale(array $event)
     {
         return !array_key_exists('on_sale', $event) || !empty($event['on_sale']);
     }
 
     /** A tile with the day and month (an event without an image): "19" above "feb", in the accent colour */
-    private static function date_tile($start, $class)
+    public static function date_tile($start, $class)
     {
         try {
             $tz = new DateTimeZone(self::TIMEZONE);
@@ -745,7 +805,7 @@ class EventVOX_Lists
      * The events for search engines (schema.org Event as JSON-LD): name, dates, place, image, the shop link, and the
      * offer (lowest price, in stock, sold out or from when). Each event once per page, also with more lists on it.
      */
-    private static function structured_data(array $events, array $state, $tenant, $page)
+    public static function structured_data(array $events, array $state, $tenant, $page)
     {
         static $done = [];
         $tz = new DateTimeZone(self::TIMEZONE);
@@ -770,10 +830,15 @@ class EventVOX_Lists
             $url = $page ? add_query_arg('evx_event', rawurlencode($uuid), $page) : EventVOX_Settings::app_link('shop/buy', ['t' => $tenant, 'event' => $uuid]);
             $item = ['@type' => 'Event', 'name' => (string) $event['name'], 'startDate' => $start,
                 'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode'];
-            // Not in the shop (alle="ja"): no link to the shop and no offer
+            // Not in the shop (alle="ja"): no link to the shop and no offer; the page of the event here when there is one
             $sale = self::on_sale($event);
-            if ($sale) {
-                $item['url'] = $url;
+            $detail = EventVOX_Event_Page::url($event);
+            if ($detail || $sale) {
+                $item['url'] = $detail ?: $url;
+            }
+            $text = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string) ($event['description'] ?? ''))));
+            if ($text !== '') {
+                $item['description'] = mb_strlen($text) > 300 ? rtrim(mb_substr($text, 0, 297)) . '…' : $text;
             }
             if ($end = $iso($event['enddatetime'] ?? null)) {
                 $item['endDate'] = $end;
@@ -843,7 +908,8 @@ class EventVOX_Lists
                 return ($p['event_uuid'] ?? null) === $uuid;
             })) : [];
         };
-        $products = $products_of(null);
+        // On the page of an event: only its own products, not the general ones
+        $products = empty($args['event_products_only']) ? $products_of(null) : [];
         if (!$events && !$products) {
             return self::nothing('offer', $args, __('Er is op dit moment niets te koop.', 'eventvox'));
         }
@@ -857,9 +923,11 @@ class EventVOX_Lists
             $meta = array_filter([$start ? self::when($start, $event['enddatetime'] ?? null) : '', (string) ($event['location'] ?? '')]);
             $link = self::shop_link($page, $tenant, $uuid, $args);
             $buyable = array_filter($types, function ($t) { return !empty($t['can_buy']); });
+            // heading: in its place an own heading (the page of the event already says its name and date)
             $content .= '<div class="eventvox-offer-event">'
-                . '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>'
-                . ($meta ? '<span class="eventvox-meta">' . esc_html(implode(' · ', $meta)) . '</span>' : '') . '</p>'
+                . (isset($args['heading']) ? '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html((string) $args['heading']) . '</span></p>'
+                    : '<p class="eventvox-offer-name"><span class="eventvox-title">' . esc_html($event['name'] ?? '') . '</span>'
+                    . ($meta ? '<span class="eventvox-meta">' . esc_html(implode(' · ', $meta)) . '</span>' : '') . '</p>')
                 . self::offer_list(array_merge($types, $products_of($uuid)))
                 . ($buyable ? self::button($link, $label) : '')
                 . '</div>';
@@ -963,7 +1031,7 @@ class EventVOX_Lists
     }
 
     /** A shortcode's "ja" / "nee", or a block's or widget's boolean */
-    private static function yes($value, $default)
+    public static function yes($value, $default)
     {
         if (is_bool($value)) {
             return $value;
