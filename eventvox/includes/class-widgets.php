@@ -62,6 +62,12 @@ abstract class EventVOX_Widget extends WP_Widget
                     echo '<option value="' . esc_attr($choice['value']) . '"' . selected($instance[$key], $choice['value'], false) . '>' . esc_html($choice['label']) . '</option>';
                 }
                 echo '</select>';
+            } elseif ($type === 'view') {
+                echo ' <select class="widefat" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">';
+                foreach (EventVOX_Lists::event_view_choices() as $choice) {
+                    echo '<option value="' . esc_attr($choice['value']) . '"' . selected($instance[$key], $choice['value'], false) . '>' . esc_html($choice['label']) . '</option>';
+                }
+                echo '</select>';
             } elseif ($type === 'textarea') {
                 echo '<textarea class="widefat" rows="4" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">' . esc_textarea($instance[$key]) . '</textarea>';
             } elseif ($type === 'number') {
@@ -85,6 +91,10 @@ abstract class EventVOX_Widget extends WP_Widget
             if ($type === 'event') {
                 $value = sanitize_text_field($value);
                 $out[$key] = EventVOX_Settings::is_uuid($value) ? strtolower($value) : '';
+                continue;
+            }
+            if ($type === 'view') {
+                $out[$key] = EventVOX_Lists::event_view(sanitize_text_field($value));
                 continue;
             }
             $out[$key] = $type === 'number' ? max(1, min(20, (int) $value)) : ($type === 'textarea' ? sanitize_textarea_field($value) : sanitize_text_field($value));
@@ -115,6 +125,8 @@ class EventVOX_Widget_Events extends EventVOX_Widget
         return [
             'title' => [__('Titel', 'eventvox'), __('Komende events', 'eventvox'), 'text'],
             'event' => [__('Alleen dit evenement', 'eventvox'), '', 'event'],
+            'exclude' => [__('Niet tonen: evenementen waarvan de naam begint met (of hun ID), met komma\'s', 'eventvox'), '', 'text'],
+            'view' => [__('Weergave', 'eventvox'), 'lijst', 'view'],
             'limit' => [__('Aantal events', 'eventvox'), 5, 'number'],
             'button' => [__('Tekst van de knop', 'eventvox'), __('Naar de webshop', 'eventvox'), 'text'],
             'empty' => [__('Tekst als er niets te koop is (leeg: standaard)', 'eventvox'), '', 'text'],

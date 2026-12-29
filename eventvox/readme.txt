@@ -35,6 +35,11 @@ Shortcodes:
   `producten="nee"` (zonder producten), `aantal="5"` (events) en `knop="Kaarten kopen"`
 * `[eventvox_events aantal="5" knop="Naar de webshop"]`, met `leeg="Kaartverkoop start 1 juli"` (de tekst als er niets
   te koop is) en `event="<ID van het event>"` (alleen dat event; meer kan met komma's)
+* `[eventvox_events weergave="kaarten"]`: de weergave van de lijst: `lijst` (standaard, afbeelding links), `kaarten`
+  (naast elkaar, afbeelding boven, met een knop Kopen; `kooptekst="Tickets"` voor een andere tekst) of `compact` (datum
+  en naam op één regel, zonder afbeelding)
+* `[eventvox_events niet="Besloten, Bestuursvergadering"]`: die events niet tonen. Per komma het begin van een naam of
+  het ID van een event (of de link naar de webshop). Ook in het blok en de widget.
 * `bron="<code>"` bij `[eventvox_webshop]`, `[eventvox_aanbod]` en `[eventvox_events]` (ook in die blokken): bestellingen
   via deze pagina tellen in EventVOX bij die bron (Rapportages > Herkomst; de bron maak je bij Delen op de eventpagina).
   `?bron=` in het adres van de pagina gaat voor.
@@ -83,6 +88,8 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Komende events: `weergave="kaarten"` of `weergave="compact"` (ook in het blok en de widget), en `niet="..."` om
+  events weg te laten op naam of ID.
 * Tekstgrootte in de stijl van je site (Instellingen > EventVOX > Uiterlijk): de webshop, de vrijwilligerspagina en het
   Pick-Up formulier krijgen de tekstgrootte van je thema (of die je zelf kiest), met knoppen, velden en kopjes erbij.
 * Instellingen > EventVOX > Meldingen voor beheerders: de korte meldingen op de site voor ingelogde beheerders (een
