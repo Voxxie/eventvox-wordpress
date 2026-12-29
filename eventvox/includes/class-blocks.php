@@ -51,6 +51,7 @@ class EventVOX_Blocks
                     'exclude' => ['type' => 'string', 'default' => '', 'label' => __('Niet tonen: evenementen waarvan de naam begint met (of hun ID), met komma\'s', 'eventvox')],
                     'view' => ['type' => 'string', 'default' => 'lijst', 'label' => __('Weergave', 'eventvox'), 'options' => EventVOX_Lists::event_view_choices()],
                     'buy_text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van de knop op een kaart (leeg: Kopen)', 'eventvox')],
+                    'soldout_text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van die knop als het uitverkocht is (leeg: Bekijken)', 'eventvox')],
                 ] + $limit + $button + $bron + $link_style + $empty, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
                 $limit + $button + $link_style + $empty, function ($a) { return EventVOX_Lists::pickups($a); }],

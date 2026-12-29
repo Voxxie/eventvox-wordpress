@@ -36,7 +36,8 @@ Shortcodes:
 * `[eventvox_events aantal="5" knop="Naar de webshop"]`, met `leeg="Kaartverkoop start 1 juli"` (de tekst als er niets
   te koop is) en `event="<ID van het event>"` (alleen dat event; meer kan met komma's)
 * `[eventvox_events weergave="kaarten"]`: de weergave van de lijst: `lijst` (standaard, afbeelding links), `kaarten`
-  (naast elkaar, afbeelding boven, met een knop Kopen; `kooptekst="Tickets"` voor een andere tekst) of `compact` (datum
+  (naast elkaar, afbeelding boven, met een knop Kopen; `kooptekst="Tickets"` voor een andere tekst en
+  `uitverkocht_tekst="Wachtlijst"` in plaats van Bekijken bij een uitverkocht event) of `compact` (datum
   en naam op één regel, zonder afbeelding)
 * `[eventvox_events niet="Besloten, Bestuursvergadering"]`: die events niet tonen. Per komma het begin van een naam of
   het ID van een event (of de link naar de webshop). Ook in het blok en de widget.
@@ -88,6 +89,8 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Komende events als kaarten: `uitverkocht_tekst="..."` voor de knop van een uitverkocht event (standaard Bekijken), en
+  beide knopteksten ook in de widget.
 * De knoppen van de lijsten (Komende events, Aanbod, Pick-Up rondes, Vrijwilliger worden) hebben een eigen opmaak in de
   kleur en hoeken van Instellingen > EventVOX > Uiterlijk, met witte of donkere tekst (wat leesbaar is). Een thema
   maakte de tekst soms even donker als de knop.
