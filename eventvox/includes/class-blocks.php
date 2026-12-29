@@ -52,6 +52,7 @@ class EventVOX_Blocks
                     'view' => ['type' => 'string', 'default' => 'lijst', 'label' => __('Weergave', 'eventvox'), 'options' => EventVOX_Lists::event_view_choices()],
                     'buy_text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van de knop op een kaart (leeg: Kopen)', 'eventvox')],
                     'soldout_text' => ['type' => 'string', 'default' => '', 'label' => __('Tekst van die knop als het uitverkocht is (leeg: Bekijken)', 'eventvox')],
+                    'columns' => ['type' => 'string', 'default' => '', 'label' => __('Kaarten naast elkaar', 'eventvox'), 'options' => EventVOX_Lists::column_choices()],
                     'button_align' => ['type' => 'string', 'default' => 'links', 'label' => __('Plaats van de knop naar de webshop', 'eventvox'), 'options' => EventVOX_Lists::button_align_choices()],
                 ] + $limit + $button + $bron + $link_style + $empty, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',

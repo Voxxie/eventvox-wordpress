@@ -2,7 +2,7 @@
 /**
  * The small blocks of EventVOX information for a page or a sidebar, drawn on this server from the public API:
  *
- * [eventvox_events aantal="5" knop="Bekijk alle events" bron="" leeg="" event="" niet="" weergave="lijst" knop_uitlijning="midden"]
+ * [eventvox_events aantal="5" knop="Bekijk alle events" bron="" leeg="" event="" niet="" weergave="lijst" knop_uitlijning="midden" kolommen="3"]
  *                                                         coming events on sale, each linking to the shop, with "vanaf € 3,50"
  *                                                         or Uitverkocht from the offer; leeg="..." the text when nothing is
  *                                                         on sale; event="<id>[,<id>]" only those events; niet="..." leaves
@@ -62,10 +62,10 @@ class EventVOX_Lists
         add_shortcode('eventvox_events', function ($atts) {
             $hide = self::hide_empty($atts);
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
-                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => ''], $atts, 'eventvox_events');
+                'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => ''], $atts, 'eventvox_events');
             return self::events(['limit' => $atts['aantal'], 'button' => $atts['knop'], 'bron' => $atts['bron'], 'site_style' => self::yes($atts['stijl'], true),
                 'empty' => $atts['leeg'], 'hide_empty' => $hide, 'event' => $atts['event'], 'event_name' => $atts['event_naam'],
-                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning']]);
+                'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -254,6 +254,18 @@ class EventVOX_Lists
         return in_array($value, ['midden', 'rechts'], true) ? ' eventvox-actions-' . $value : '';
     }
 
+    /** The number of cards side by side to choose from in a block or widget */
+    public static function column_choices()
+    {
+        return [
+            ['value' => '', 'label' => __('Zoveel als past', 'eventvox')],
+            ['value' => '1', 'label' => '1'],
+            ['value' => '2', 'label' => '2'],
+            ['value' => '3', 'label' => '3'],
+            ['value' => '4', 'label' => '4'],
+        ];
+    }
+
     /** The positions of the button to choose from in a block or widget */
     public static function button_align_choices()
     {
@@ -411,6 +423,11 @@ class EventVOX_Lists
         }
         $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
         $list = ['lijst' => 'eventvox-list', 'kaarten' => 'eventvox-cards', 'compact' => 'eventvox-list eventvox-compact'][$view];
+        // kolommen="3": that many cards side by side on a wide screen (1-4; else as many as fit)
+        $columns = (int) ($args['columns'] ?? 0);
+        if ($view === 'kaarten' && $columns >= 1 && $columns <= 4) {
+            $list .= ' eventvox-cards-' . $columns;
+        }
         return $note . self::wrap('events', '<ul class="' . $list . '">' . $items . '</ul>'
             . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label, self::button_align($args['button_align'] ?? '')));
     }

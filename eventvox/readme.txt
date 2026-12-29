@@ -40,6 +40,8 @@ Shortcodes:
   `uitverkocht_tekst="Wachtlijst"` in plaats van Bekijken bij een uitverkocht event) of `compact` (datum
   en naam op één regel, zonder afbeelding)
 * `[eventvox_events knop_uitlijning="midden"]`: de knop Naar de webshop in het midden (of `rechts`)
+* `[eventvox_events weergave="kaarten" kolommen="3"]`: zoveel kaarten naast elkaar (1 tot 4; op een tablet hoogstens 2,
+  op een telefoon 1). Zonder `kolommen` zoveel als er passen
 * `[eventvox_events niet="Besloten, Bestuursvergadering"]`: die events niet tonen. Per komma het begin van een naam of
   het ID van een event (of de link naar de webshop). Ook in het blok en de widget.
 * `bron="<code>"` bij `[eventvox_webshop]`, `[eventvox_aanbod]` en `[eventvox_events]` (ook in die blokken): bestellingen
@@ -90,7 +92,7 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
-* Komende events: `knop_uitlijning="midden"` (of `rechts`) zet de knop Naar de webshop in het midden (of rechts), ook
+* Komende events: `kolommen="3"` (1 tot 4) voor het aantal kaarten naast elkaar, en `knop_uitlijning="midden"` (of `rechts`) zet de knop Naar de webshop in het midden (of rechts), ook
   in het blok en de widget.
 * Komende events als kaarten: `uitverkocht_tekst="..."` voor de knop van een uitverkocht event (standaard Bekijken), en
   beide knopteksten ook in de widget.

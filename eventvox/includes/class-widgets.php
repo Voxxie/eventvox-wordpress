@@ -68,6 +68,12 @@ abstract class EventVOX_Widget extends WP_Widget
                     echo '<option value="' . esc_attr($choice['value']) . '"' . selected($instance[$key], $choice['value'], false) . '>' . esc_html($choice['label']) . '</option>';
                 }
                 echo '</select>';
+            } elseif ($type === 'columns') {
+                echo ' <select class="widefat" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">';
+                foreach (EventVOX_Lists::column_choices() as $choice) {
+                    echo '<option value="' . esc_attr($choice['value']) . '"' . selected((string) $instance[$key], $choice['value'], false) . '>' . esc_html($choice['label']) . '</option>';
+                }
+                echo '</select>';
             } elseif ($type === 'align') {
                 echo ' <select class="widefat" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">';
                 foreach (EventVOX_Lists::button_align_choices() as $choice) {
@@ -97,6 +103,11 @@ abstract class EventVOX_Widget extends WP_Widget
             if ($type === 'event') {
                 $value = sanitize_text_field($value);
                 $out[$key] = EventVOX_Settings::is_uuid($value) ? strtolower($value) : '';
+                continue;
+            }
+            if ($type === 'columns') {
+                $value = (int) $value;
+                $out[$key] = $value >= 1 && $value <= 4 ? (string) $value : '';
                 continue;
             }
             if ($type === 'align') {
@@ -140,6 +151,7 @@ class EventVOX_Widget_Events extends EventVOX_Widget
             'view' => [__('Weergave', 'eventvox'), 'lijst', 'view'],
             'buy_text' => [__('Kaarten: tekst van de knop (leeg: Kopen)', 'eventvox'), '', 'text'],
             'soldout_text' => [__('Kaarten: tekst als het uitverkocht is (leeg: Bekijken)', 'eventvox'), '', 'text'],
+            'columns' => [__('Kaarten naast elkaar', 'eventvox'), '', 'columns'],
             'button_align' => [__('Plaats van de knop naar de webshop', 'eventvox'), 'links', 'align'],
             'limit' => [__('Aantal events', 'eventvox'), 5, 'number'],
             'button' => [__('Tekst van de knop', 'eventvox'), __('Naar de webshop', 'eventvox'), 'text'],

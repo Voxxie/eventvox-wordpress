@@ -70,6 +70,28 @@
     grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
     gap: 1.25em;
 }
+/* kolommen="1".."4": that many side by side on a wide screen, at most 2 on a tablet, 1 on a phone */
+.eventvox-cards-1 {
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 600px) {
+    .eventvox-cards-2, .eventvox-cards-3, .eventvox-cards-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 900px) {
+    .eventvox-cards-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .eventvox-cards-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (max-width: 599px) {
+    .eventvox-cards-2, .eventvox-cards-3, .eventvox-cards-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 .eventvox-card {
     display: flex;
     flex-direction: column;
