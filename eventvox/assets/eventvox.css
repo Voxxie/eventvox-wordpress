@@ -36,6 +36,13 @@
 .eventvox-actions {
     margin: 0;
 }
+/* knop_uitlijning="midden" / "rechts": the button below a list */
+.eventvox-actions-midden {
+    text-align: center;
+}
+.eventvox-actions-rechts {
+    text-align: right;
+}
 /* Events, weergave="compact": one line each, the date in a fixed column */
 .eventvox-compact .eventvox-item {
     align-items: baseline;
@@ -62,6 +69,79 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
     gap: 1.25em;
+}
+/* kolommen="1".."4": that many side by side on a wide screen, at most 2 on a tablet, 1 on a phone */
+.eventvox-cards-1 {
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 600px) {
+    .eventvox-cards-2, .eventvox-cards-3, .eventvox-cards-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 900px) {
+    .eventvox-cards-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .eventvox-cards-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (max-width: 599px) {
+    .eventvox-cards-2, .eventvox-cards-3, .eventvox-cards-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+/* No image: a tile with the day and month in the accent colour (Uiterlijk), on a card or in the list */
+.eventvox-datetile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--evx-btn, #32373c);
+    color: var(--evx-btn-text, #ffffff);
+    line-height: 1.1;
+    text-align: center;
+}
+.eventvox-datetile-day {
+    font-size: 1.6em;
+    font-weight: 700;
+}
+.eventvox-datetile-month {
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.eventvox-datetile.eventvox-image {
+    flex: 0 0 4.5em;
+}
+.eventvox-datetile-card {
+    aspect-ratio: 16 / 9;
+    font-size: 1.5em;
+}
+a.eventvox-card-image {
+    display: block;
+    text-decoration: none;
+}
+/* "Nog 12 tickets": 20 or fewer left */
+.eventvox-badge {
+    display: inline-block;
+    margin-top: 0.25em;
+    padding: 0.1em 0.55em;
+    border-radius: 999px;
+    background: #fdecc8;
+    color: #7a4b00;
+    font-size: 0.8em;
+    font-weight: 600;
+}
+/* In the compact list the badge sits just before the price, on the same line */
+.eventvox-compact .eventvox-badge {
+    order: 1;
+    flex: 0 0 auto;
+    margin: 0;
+}
+.eventvox-compact .eventvox-item > .eventvox-meta {
+    order: 2;
 }
 .eventvox-card {
     display: flex;
