@@ -51,6 +51,12 @@ abstract class EventVOX_Widget extends WP_Widget
         foreach ($this->fields() as $key => [$label, $default, $type]) {
             $id = $this->get_field_id($key);
             $name = $this->get_field_name($key);
+            if ($type === 'check') {
+                // A checkbox: the label after it, as WordPress does
+                echo '<p><input class="checkbox" type="checkbox" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="1"' . checked($instance[$key] === '1', true, false) . '> '
+                    . '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label></p>';
+                continue;
+            }
             echo '<p><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
             if ($type === 'event') {
                 $choices = EventVOX_Lists::event_choices();
@@ -99,6 +105,11 @@ abstract class EventVOX_Widget extends WP_Widget
     {
         $out = [];
         foreach ($this->fields() as $key => [, $default, $type]) {
+            if ($type === 'check') {
+                // Not ticked: not sent at all
+                $out[$key] = !empty($new[$key]) ? '1' : '';
+                continue;
+            }
             $value = $new[$key] ?? $default;
             if ($type === 'event') {
                 $value = sanitize_text_field($value);
@@ -147,6 +158,7 @@ class EventVOX_Widget_Events extends EventVOX_Widget
         return [
             'title' => [__('Titel', 'eventvox'), __('Komende events', 'eventvox'), 'text'],
             'event' => [__('Alleen dit evenement', 'eventvox'), '', 'event'],
+            'all' => [__('Ook events zonder tickets (als agenda)', 'eventvox'), '', 'check'],
             'exclude' => [__('Niet tonen: evenementen waarvan de naam begint met (of hun ID), met komma\'s', 'eventvox'), '', 'text'],
             'view' => [__('Weergave', 'eventvox'), 'lijst', 'view'],
             'buy_text' => [__('Kaarten: tekst van de knop (leeg: Kopen)', 'eventvox'), '', 'text'],
