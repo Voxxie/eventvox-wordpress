@@ -104,6 +104,12 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Komende events als kalender: `weergave="kalender"` toont een maand met de events op hun dag, met links naar de vorige
+  en volgende maand. Op een telefoon staan alleen de dagen met een event onder elkaar.
+* Terugblik: `voorbij="ja"` toont de events die voorbij zijn, de laatste eerst, zonder prijs of knop (met `jaar="2026"`
+  alleen dat jaar). Dit werkt zodra EventVOX het kent; tot die tijd ziet alleen een beheerder een melding.
+* Blokpatronen: in de blokeditor staan bij Patronen > EventVOX kant-en-klare indelingen: een agenda met zoeken, een
+  kalender, een voorpagina met aftellen, een terugblik, de sponsoren en een oproep voor vrijwilligers.
 * Pagina per event: kies bij Instellingen > EventVOX een pagina (bijvoorbeeld Agenda), dan krijgt elk event daaronder
   een eigen pagina op je site, zoals /agenda/nieuwjaarsconcert/: met de afbeelding, de datum en plaats, de beschrijving
   en de tickets met een knop om te kopen. De titel, de link voor Google en het voorbeeld bij delen zijn die van het

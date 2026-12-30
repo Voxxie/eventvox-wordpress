@@ -64,6 +64,8 @@ class EventVOX_Blocks
                     'button_align' => ['type' => 'string', 'default' => 'links', 'label' => __('Plaats van de knop naar de webshop', 'eventvox'), 'options' => EventVOX_Lists::button_align_choices()],
                     'filter' => ['type' => 'boolean', 'default' => false, 'label' => __('Zoeken en filteren (plaats, maand) boven de lijst', 'eventvox')],
                     'event_page' => ['type' => 'boolean', 'default' => true, 'label' => __('Naar de pagina van het event op deze site (als die er is)', 'eventvox')],
+                    'past' => ['type' => 'boolean', 'default' => false, 'label' => __('Voorbije events (terugblik), de laatste eerst', 'eventvox')],
+                    'year' => ['type' => 'string', 'default' => '', 'label' => __('Bij voorbije events: alleen dit jaar (bijv. 2026; leeg: alle)', 'eventvox')],
                 ] + $limit + $button + $bron + $link_style + $empty, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
                 $limit + $button + $link_style + $empty, function ($a) { return EventVOX_Lists::pickups($a); }],

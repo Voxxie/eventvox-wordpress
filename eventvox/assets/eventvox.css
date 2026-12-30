@@ -442,3 +442,127 @@
 .eventvox-countdown-sale {
     font-weight: 600;
 }
+
+/* Komende events as a calendar (weergave="kalender"): a month as a grid of weeks, Monday first */
+.eventvox-cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75em;
+}
+.eventvox-cal-nav .eventvox-cal-prev,
+.eventvox-cal-nav .eventvox-cal-next {
+    flex: 1;
+    text-decoration: none;
+}
+.eventvox-cal-nav .eventvox-cal-next {
+    text-align: right;
+}
+.eventvox-calendar .eventvox-cal-title {
+    flex: 2;
+    margin: 0;
+    text-align: center;
+    font-size: 1.25em;
+}
+.eventvox-cal-title::first-letter {
+    text-transform: uppercase;
+}
+.eventvox-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid rgba(0, 0, 0, 0.15);
+    border-left: 1px solid rgba(0, 0, 0, 0.15);
+}
+.eventvox-cal-head,
+.eventvox-cal-day {
+    border-right: 1px solid rgba(0, 0, 0, 0.15);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    padding: 0.3em 0.4em;
+    min-width: 0;
+}
+.eventvox-cal-head {
+    font-size: 0.85em;
+    font-weight: 600;
+    text-align: center;
+}
+.eventvox-cal-day {
+    min-height: 5.5em;
+    font-size: 0.78em;
+}
+.eventvox-cal-other {
+    background: rgba(0, 0, 0, 0.03);
+}
+.eventvox-cal-num {
+    display: block;
+    font-weight: 600;
+}
+.eventvox-cal-wd,
+.eventvox-cal-mon {
+    display: none;
+}
+.eventvox-cal-today .eventvox-cal-num {
+    display: inline-block;
+    min-width: 1.6em;
+    border-radius: 999px;
+    background: var(--evx-btn, #32373c);
+    color: var(--evx-btn-text, #ffffff);
+    text-align: center;
+}
+.eventvox-cal-day ul {
+    margin: 0.2em 0 0;
+    padding: 0;
+    list-style: none;
+}
+.eventvox-cal-day li {
+    margin: 0 0 0.3em;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+.eventvox-calendar {
+    margin-bottom: 1em;
+}
+.eventvox-cal-time {
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+}
+.eventvox-cal-none {
+    margin-top: 0.75em;
+}
+/* A narrow screen: only the days with an event, under each other, with the name of the day */
+@media (max-width: 640px) {
+    .eventvox-cal-grid {
+        display: block;
+        border: 0;
+    }
+    .eventvox-cal-head,
+    .eventvox-cal-day:not(.eventvox-cal-busy) {
+        display: none;
+    }
+    .eventvox-cal-day {
+        display: flex;
+        min-height: 0;
+        padding: 0.5em 0;
+        border-right: 0;
+        font-size: 1em;
+    }
+    .eventvox-cal-num {
+        flex: 0 0 6.5em;
+    }
+    .eventvox-cal-wd,
+    .eventvox-cal-mon {
+        display: inline;
+    }
+    .eventvox-cal-today .eventvox-cal-num {
+        display: block;
+        min-width: 0;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        text-align: left;
+        text-decoration: underline;
+    }
+    .eventvox-cal-day ul {
+        margin: 0;
+    }
+}
