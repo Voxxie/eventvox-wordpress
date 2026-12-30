@@ -15,7 +15,7 @@
   server-side `wp_remote_get` with a transient cache), `class-embeds.php` (iframes), `class-lists.php` (the lists, the sponsors and
   the button `[eventvox_knop]`, shared by shortcodes, widgets and blocks; links straight to EventVOX get `?stijl=`), `class-widgets.php`, `class-blocks.php`, `class-updater.php`, `class-builder.php` (Shortcode maken op the settings page),
   `class-countdown.php` (`[eventvox_aftellen]`), `class-event-page.php` (a page of the site per event: rewrite rule,
-  title, canonical, sitemap via `class-sitemap.php`).
+  title, canonical, sitemap via `class-sitemap.php`), `class-patterns.php` (block patterns, category EventVOX).
 - `eventvox/assets/`: plain JS and CSS, no build step. `embed.js` resizes the frames (messages `{ source:
   'eventvox-shop', type: 'height' | 'top' }`, only from the frame itself and the EventVOX origin); `blocks.js`
   registers the blocks with `wp.element` calls, the server renders them (`render_callback`); `builder.js`,

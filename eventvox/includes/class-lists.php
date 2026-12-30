@@ -16,7 +16,13 @@
  *                                                         the date; "Nog 12 tickets" when 20 or fewer are left; the
  *                                                         events for search engines as schema.org JSON-LD
  *                                                         (zoekmachines="nee": not); alle="ja": also the events
- *                                                         without tickets on sale, as an agenda (no link, price or button)
+ *                                                         without tickets on sale, as an agenda (no link, price or button);
+ *                                                         weergave="kalender": a month at a time (?evx_maand=2027-02 for
+ *                                                         another month), the coming events (at most 50) on their days;
+ *                                                         voorbij="ja" [jaar="2026"]: the events that are over instead
+ *                                                         (an archive, the last first; no price, link to the shop or
+ *                                                         button); eventpagina="nee": links to the shop, not to the
+ *                                                         event's page here; filter="ja": search, place and month
  * [eventvox_aanbod event="" producten="ja" aantal="5" knop="Kopen" bron=""]
  *                                                         what is on sale (EventVOX's page Aanbod): per event the ticket
  *                                                         types anyone may buy with price and Nog 12 / Uitverkocht, a
@@ -70,7 +76,7 @@ class EventVOX_Lists
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
                 'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => '', 'zoekmachines' => 'ja', 'alle' => '',
                 'zonder_tickets_tekst' => '', 'uitverkocht' => 'ja', 'label_tickets' => 'ja', 'label_laatste_kans' => 'ja', 'label_dag' => 'ja',
-                'datumvlak' => 'ja', 'eventpagina' => 'ja', 'filter' => ''], $atts, 'eventvox_events');
+                'datumvlak' => 'ja', 'eventpagina' => 'ja', 'filter' => '', 'voorbij' => '', 'jaar' => ''], $atts, 'eventvox_events');
             // weergave="zijbalk" without aantal: the next 3; filter="ja" without aantal: 20, so there is something to filter
             if (self::event_view($atts['weergave']) === 'zijbalk' && !isset($raw['aantal'])) {
                 $atts['aantal'] = 3;
@@ -82,7 +88,7 @@ class EventVOX_Lists
                 'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen'], 'seo' => $atts['zoekmachines'], 'all' => $atts['alle'],
                 'no_tickets_text' => $atts['zonder_tickets_tekst'], 'hide_soldout' => !self::yes($atts['uitverkocht'], true),
                 'label_left' => $atts['label_tickets'], 'label_last' => $atts['label_laatste_kans'], 'label_day' => $atts['label_dag'], 'date_tile' => $atts['datumvlak'],
-                'event_page' => $atts['eventpagina'], 'filter' => $atts['filter']]);
+                'event_page' => $atts['eventpagina'], 'filter' => $atts['filter'], 'past' => $atts['voorbij'], 'year' => $atts['jaar']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -307,7 +313,7 @@ class EventVOX_Lists
     }
 
     /** The views of the events list: lijst (image left), kaarten (a grid of cards), compact (one line each) */
-    const EVENT_VIEWS = ['lijst', 'kaarten', 'compact', 'zijbalk'];
+    const EVENT_VIEWS = ['lijst', 'kaarten', 'compact', 'zijbalk', 'kalender'];
 
     /** The views to choose from in a block or widget */
     public static function event_view_choices()
@@ -317,6 +323,7 @@ class EventVOX_Lists
             ['value' => 'kaarten', 'label' => __('Kaarten (afbeelding boven, met een knop)', 'eventvox')],
             ['value' => 'compact', 'label' => __('Compact (datum en naam op één regel)', 'eventvox')],
             ['value' => 'zijbalk', 'label' => __('Zijbalk (smal: datum en naam)', 'eventvox')],
+            ['value' => 'kalender', 'label' => __('Kalender (per maand)', 'eventvox')],
         ];
     }
 
@@ -370,14 +377,26 @@ class EventVOX_Lists
         // Only some events (event="<id>,<id>"): asked from a longer list, then the chosen ones
         $only = array_values(array_filter(array_map([EventVOX_Settings::class, 'event_id'], explode(',', (string) ($args['event'] ?? '')))));
         [$not_ids, $not_names] = self::exclusions($args['exclude'] ?? '');
-        $limit = self::limit($args['limit'] ?? 5);
+        $view = self::event_view($args['view'] ?? '');
+        // The calendar shows every coming event EventVOX gives (at most 50), a month at a time
+        $calendar = $view === 'kalender';
+        $limit = $calendar ? 50 : self::limit($args['limit'] ?? 5);
         // alle="ja": also the events without tickets on sale (an agenda; an older EventVOX ignores all=1 and gives only those on sale)
         $all = self::yes($args['all'] ?? '', false);
-        // uitverkocht="nee": the sold-out ones are left out afterwards, so ask more
-        $hide_soldout = self::yes($args['hide_soldout'] ?? '', false);
-        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only || $not_ids || $not_names || $hide_soldout ? 50 : $limit) . ($all ? '&all=1' : ''));
+        // voorbij="ja": the events that are over (an archive, the last first), jaar="2026" only that year; not in a calendar
+        $past = !$calendar && self::yes($args['past'] ?? '', false);
+        $year = preg_match('/^(19|20)\d\d$/', trim((string) ($args['year'] ?? ''))) ? trim((string) $args['year']) : '';
+        // uitverkocht="nee": the sold-out ones are left out afterwards, so ask more (not for an archive: nothing is on sale)
+        $hide_soldout = !$past && self::yes($args['hide_soldout'] ?? '', false);
+        $query = $past ? '&past=1' . ($year !== '' ? '&year=' . $year : '') : ($all ? '&all=1' : '');
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only || $not_ids || $not_names || $hide_soldout ? 50 : $limit) . $query);
         if (is_wp_error($answer)) {
             return self::problem($answer);
+        }
+        if ($past && empty($answer['past'])) {
+            // An older EventVOX ignores past=1 and gives the coming events: show nothing rather than those as the past
+            return EventVOX_Settings::admin_notes() ? '<p class="eventvox-notice">'
+                . esc_html__('EventVOX: deze versie van EventVOX geeft nog geen voorbije events. Na een update van EventVOX staan ze hier vanzelf.', 'eventvox') . '</p>' : '';
         }
         $events = $answer['data'] ?? [];
         // With uitverkocht="nee" the count is cut only after the sold-out ones are left out (below)
@@ -398,10 +417,11 @@ class EventVOX_Lists
         }
         $note = self::event_note($args['event'] ?? '');
         $page = EventVOX_Settings::page_link('shop_page');
-        $state = self::offer_state($tenant);
+        // Prices and labels only for what can still be bought (not in an archive)
+        $state = $past ? [] : self::offer_state($tenant);
         // The labels, each on unless turned off (label_tickets="nee" ...), and the date tile of an event without an image
         $prices = self::prices($state, self::yes($args['label_left'] ?? '', true), self::yes($args['label_last'] ?? '', true));
-        $with_day = self::yes($args['label_day'] ?? '', true);
+        $with_day = !$past && self::yes($args['label_day'] ?? '', true);
         $with_tile = self::yes($args['date_tile'] ?? '', true);
         if ($hide_soldout) {
             $events = array_slice(array_values(array_filter($events, function ($e) use ($state) {
@@ -409,14 +429,21 @@ class EventVOX_Lists
             })), 0, $limit);
         }
         if (!$events) {
-            return $note . self::nothing('events', $args, $all ? __('Er staan op dit moment geen events op de agenda.', 'eventvox') : __('Er staan op dit moment geen events in de verkoop.', 'eventvox'));
+            return $note . self::nothing('events', $args, $past ? __('Er zijn nog geen voorbije events.', 'eventvox')
+                : ($all ? __('Er staan op dit moment geen events op de agenda.', 'eventvox') : __('Er staan op dit moment geen events in de verkoop.', 'eventvox')));
         }
-        $view = self::event_view($args['view'] ?? '');
         $buy = trim((string) ($args['buy_text'] ?? '')) ?: __('Kopen', 'eventvox');
         $soldout = trim((string) ($args['soldout_text'] ?? '')) ?: __('Bekijken', 'eventvox');
         $no_tickets = trim((string) ($args['no_tickets_text'] ?? ''));
         // The page of each event on this site (Instellingen > EventVOX > Pagina per event), unless eventpagina="nee"
-        $with_page = self::yes($args['event_page'] ?? '', true);
+        // (a past event has no page here: that page shows only coming events)
+        $with_page = !$past && self::yes($args['event_page'] ?? '', true);
+        if ($calendar) {
+            $seo = !array_key_exists('seo', $args) || self::yes($args['seo'], true) ? self::structured_data($events, $state, $tenant, $page) : '';
+            $label = trim((string) ($args['button'] ?? '')) ?: __('Naar de webshop', 'eventvox');
+            return $note . $seo . self::wrap('events', self::calendar($events, $args, $tenant, $page, $with_page)
+                . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label, self::button_align($args['button_align'] ?? '')));
+        }
         // filter="ja": a search field and a choice of place and month above the list (assets/filter.js)
         $with_filter = self::yes($args['filter'] ?? '', false) && $view !== 'zijbalk';
         $tz = new DateTimeZone(self::TIMEZONE);
@@ -426,8 +453,8 @@ class EventVOX_Lists
         foreach ($events as $event) {
             $uuid = (string) ($event['event_uuid'] ?? '');
             $link = self::shop_link($page, $tenant, $uuid, $args);
-            // Not in the shop (alle="ja"): the name without a link (unless it has a page here), no price and no button
-            $sale = self::on_sale($event);
+            // Not in the shop (alle="ja", or over): the name without a link (unless it has a page here), no price and no button
+            $sale = !$past && self::on_sale($event);
             $detail = $with_page ? EventVOX_Event_Page::url($event) : null;
             $target = $detail ?: ($sale ? $link : '');
             $name = $target !== '' ? '<a class="eventvox-title" href="' . esc_url($target) . '">' . esc_html($event['name'] ?? '') . '</a>'
@@ -520,11 +547,111 @@ class EventVOX_Lists
             $list .= ' eventvox-cards-' . $columns;
         }
         // For search engines (zoekmachines="nee": not), once per event on the page
-        $seo = !array_key_exists('seo', $args) || self::yes($args['seo'], true) ? self::structured_data($events, $state, $tenant, $page) : '';
+        // (not for an archive: search engines want what is still to come)
+        $seo = !$past && (!array_key_exists('seo', $args) || self::yes($args['seo'], true)) ? self::structured_data($events, $state, $tenant, $page) : '';
         $filter = $with_filter ? self::filter_bar($places, $months) : '';
-        return $note . $seo . self::wrap('events', $filter . '<ul class="' . $list . '">' . $items . '</ul>'
+        return $note . $seo . self::wrap('events' . ($past ? ' eventvox-past' : ''), $filter . '<ul class="' . $list . '">' . $items . '</ul>'
             . ($with_filter ? '<p class="eventvox-empty eventvox-filter-none" hidden>' . esc_html__('Geen events gevonden.', 'eventvox') . '</p>' : '')
-            . self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label, self::button_align($args['button_align'] ?? '')));
+            // An archive: no button to the shop under it
+            . ($past ? '' : self::button(self::shop_link($page, $tenant, '', $args, 'shop/'), $label, self::button_align($args['button_align'] ?? ''))));
+    }
+
+    /** The query parameter of the month a calendar shows (?evx_maand=2027-02) */
+    const CALENDAR_PARAM = 'evx_maand';
+
+    /**
+     * weergave="kalender": one month as a grid of weeks (Monday first), each event on its days (an event of more days
+     * on each, at most 31), with links to the month before and after while there are events. The month: ?evx_maand=
+     * when it lies between this month and the last with an event, else the first month with an event. On a narrow
+     * screen only the days with an event, under each other (CSS).
+     */
+    private static function calendar(array $events, array $args, $tenant, $page, $with_page)
+    {
+        $tz = new DateTimeZone(self::TIMEZONE);
+        $now = new DateTimeImmutable('now', $tz);
+        $this_month = $now->modify('first day of this month')->setTime(0, 0);
+        $by_day = [];
+        $first_month = null;
+        $last_month = $this_month;
+        foreach ($events as $event) {
+            try {
+                $from = new DateTimeImmutable((string) ($event['startdatetime'] ?? ''), $tz);
+                $to = !empty($event['enddatetime']) ? new DateTimeImmutable((string) $event['enddatetime'], $tz) : $from;
+            } catch (Exception $e) {
+                continue;
+            }
+            if (empty($event['startdatetime'])) {
+                continue;
+            }
+            $day = $from->setTime(0, 0);
+            // An end just after midnight (a party until 01:00) is not another day
+            $end = $to > $from && $to->format('H:i') <= '06:00' && $to->format('Y-m-d') !== $from->format('Y-m-d') ? $to->modify('-1 day') : $to;
+            for ($i = 0; $i < 31 && $day->format('Y-m-d') <= $end->format('Y-m-d'); $i++, $day = $day->modify('+1 day')) {
+                $by_day[$day->format('Y-m-d')][] = ['event' => $event, 'start' => $i === 0 ? $from : null];
+            }
+            $month = max($this_month, $from->modify('first day of this month')->setTime(0, 0));
+            $first_month = $first_month === null ? $month : min($first_month, $month);
+            $last_month = max($last_month, $month);
+        }
+        $month = $first_month ?: $this_month;
+        $asked = isset($_GET[self::CALENDAR_PARAM]) ? sanitize_text_field(wp_unslash($_GET[self::CALENDAR_PARAM])) : '';
+        if (preg_match('/^\d{4}-\d{2}$/', $asked)) {
+            try {
+                $candidate = new DateTimeImmutable($asked . '-01 00:00:00', $tz);
+                if ($candidate >= $this_month && $candidate <= $last_month) {
+                    $month = $candidate;
+                }
+            } catch (Exception $e) {
+                // The default month then
+            }
+        }
+        $link = function (DateTimeImmutable $to, $text, $class) {
+            return '<a class="' . esc_attr($class) . '" rel="nofollow" href="' . esc_url(add_query_arg(self::CALENDAR_PARAM, $to->format('Y-m')) . '#eventvox-kalender') . '">'
+                . esc_html($text) . '</a>';
+        };
+        $before = $month->modify('-1 month');
+        $after = $month->modify('+1 month');
+        $nav = '<div class="eventvox-cal-nav">'
+            . ($before >= $this_month ? $link($before, '‹ ' . wp_date('F', $before->getTimestamp(), $tz), 'eventvox-cal-prev') : '<span class="eventvox-cal-prev"></span>')
+            . '<h3 class="eventvox-cal-title">' . esc_html(wp_date('F Y', $month->getTimestamp(), $tz)) . '</h3>'
+            . ($after <= $last_month ? $link($after, wp_date('F', $after->getTimestamp(), $tz) . ' ›', 'eventvox-cal-next') : '<span class="eventvox-cal-next"></span>')
+            . '</div>';
+        // The names of the days, Monday first (1 January 2024 was a Monday)
+        $head = '';
+        for ($i = 0; $i < 7; $i++) {
+            $head .= '<div class="eventvox-cal-head" aria-hidden="true">' . esc_html(wp_date('D', (new DateTimeImmutable('2024-01-0' . ($i + 1) . ' 12:00', $tz))->getTimestamp(), $tz)) . '</div>';
+        }
+        $cells = '';
+        $day = $month->modify('monday this week');
+        $month_end = $month->modify('last day of this month');
+        $today = $now->format('Y-m-d');
+        $any = false;
+        while ($day <= $month_end || $day->format('N') !== '1') {
+            $key = $day->format('Y-m-d');
+            $inside = $day->format('Y-m') === $month->format('Y-m');
+            $list = '';
+            foreach ($inside ? ($by_day[$key] ?? []) : [] as $entry) {
+                $event = $entry['event'];
+                $sale = self::on_sale($event);
+                $detail = $with_page ? EventVOX_Event_Page::url($event) : null;
+                $target = $detail ?: ($sale ? self::shop_link($page, $tenant, (string) ($event['event_uuid'] ?? ''), $args) : '');
+                $time = $entry['start'] ? '<span class="eventvox-cal-time">' . esc_html(wp_date('H:i', $entry['start']->getTimestamp(), $tz)) . '</span> ' : '';
+                $name = esc_html($event['name'] ?? '');
+                $list .= '<li>' . $time . ($target !== '' ? '<a href="' . esc_url($target) . '">' . $name . '</a>' : '<span>' . $name . '</span>') . '</li>';
+            }
+            $any = $any || $list !== '';
+            $class = 'eventvox-cal-day' . ($inside ? '' : ' eventvox-cal-other') . ($key === $today ? ' eventvox-cal-today' : '') . ($list !== '' ? ' eventvox-cal-busy' : '');
+            $cells .= '<div class="' . $class . '">'
+                . ($inside ? '<span class="eventvox-cal-num"><span class="eventvox-cal-wd">' . esc_html(wp_date('D', $day->getTimestamp(), $tz)) . ' </span>'
+                    . esc_html(wp_date('j', $day->getTimestamp(), $tz)) . '<span class="eventvox-cal-mon"> ' . esc_html(wp_date('M', $day->getTimestamp(), $tz)) . '</span></span>' : '')
+                . ($list !== '' ? '<ul>' . $list . '</ul>' : '')
+                . '</div>';
+            $day = $day->modify('+1 day');
+        }
+        return '<div class="eventvox-calendar" id="eventvox-kalender">' . $nav
+            . '<div class="eventvox-cal-grid">' . $head . $cells . '</div>'
+            . ($any ? '' : '<p class="eventvox-empty eventvox-cal-none">' . esc_html__('Geen events in deze maand.', 'eventvox') . '</p>')
+            . '</div>';
     }
 
     /**

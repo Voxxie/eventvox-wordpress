@@ -22,6 +22,7 @@ class EventVOX_Builder
             'weergave' => 'lijst', 'aantal' => '', 'kolommen' => '', 'event' => '', 'niet' => '', 'alle' => '', 'uitverkocht' => 'ja', 'filter' => '',
             'zonder_tickets_tekst' => '', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop' => '', 'knop_uitlijning' => 'links',
             'label_tickets' => 'ja', 'label_laatste_kans' => 'ja', 'label_dag' => 'ja', 'datumvlak' => 'ja', 'eventpagina' => 'ja', 'zoekmachines' => 'ja', 'leeg' => '',
+            'voorbij' => '', 'jaar' => '',
         ],
         'eventvox_aanbod' => ['event' => '', 'event_naam' => '', 'aantal' => '', 'producten' => 'ja', 'knop' => '', 'leeg' => ''],
         'eventvox_aftellen' => ['tot' => 'start', 'event' => '', 'event_naam' => '', 'seconden' => 'ja', 'knop' => '', 'klaar' => '', 'leeg' => ''],
@@ -104,7 +105,7 @@ class EventVOX_Builder
         return [
             'eventvox_events' => [__('Komende events', 'eventvox'), array_merge([
                 [__('Weergave', 'eventvox'), [['select', 'weergave', EventVOX_Lists::event_view_choices()]]],
-                [__('Aantal events', 'eventvox'), [['number', 'aantal', '5']], __('Leeg: 5 (bij de zijbalk 3, met zoeken en filteren 20).', 'eventvox')],
+                [__('Aantal events', 'eventvox'), [['number', 'aantal', '5']], __('Leeg: 5 (bij de zijbalk 3, met zoeken en filteren 20). De kalender toont alle komende events.', 'eventvox')],
                 [__('Kaarten naast elkaar', 'eventvox'), [['select', 'kolommen', EventVOX_Lists::column_choices()]]],
             ], $choose, [
                 [__('Niet tonen', 'eventvox'), [['text', 'niet', __('Besloten, Bestuursvergadering', 'eventvox')]], __('Het begin van de naam, per komma.', 'eventvox')],
@@ -113,6 +114,8 @@ class EventVOX_Builder
                     ['check', 'uitverkocht', __('Uitverkochte events tonen', 'eventvox'), '', 'nee'],
                 ]],
                 [__('Zoeken', 'eventvox'), [['check', 'filter', __('Zoeken en filteren (plaats, maand) boven de lijst', 'eventvox'), 'ja', '']]],
+                [__('Terugblik', 'eventvox'), [['check', 'voorbij', __('Voorbije events in plaats van komende, de laatste eerst', 'eventvox'), 'ja', ''], ['text', 'jaar', __('Jaar, bijv. 2026', 'eventvox')]],
+                    __('Leeg jaar: alle jaren. Niet bij de kalender.', 'eventvox')],
                 [__('Tekst bij een event zonder tickets', 'eventvox'), [['text', 'zonder_tickets_tekst', __('Vrij toegankelijk', 'eventvox')]]],
                 [__('Labels', 'eventvox'), [
                     ['check', 'label_tickets', __('Nog 12 tickets', 'eventvox'), '', 'nee'],

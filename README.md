@@ -32,6 +32,16 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
   (alleen wat van de standaard afwijkt) en vraagt na 400 ms een voorbeeld via admin-ajax `eventvox_preview` (alleen
   `manage_options` met nonce; alleen een shortcode uit die lijst met zijn attributen, als tekst, zonder `"` en `[]`),
   dat de plugin zelf met `do_shortcode` tekent.
+- Komende events met `weergave="kalender"` (`EventVOX_Lists::calendar()`): de komende events (50, met `alle=` zoals
+  de lijst) per maand in een raster van weken (maandag eerst); de maand uit `?evx_maand=2027-02` (tussen deze maand en
+  de laatste met een event), anders de eerste maand met een event; een event van meer dagen op elke dag (hoogstens 31,
+  een einde tot 06:00 telt niet als dag); smal (CSS) alleen de dagen met een event onder elkaar.
+- Komende events met `voorbij="ja"` (`jaar=`): `GET /public/shop/{tenant}/events?past=1[&year=]`, de laatste eerst,
+  zonder prijs, labels, knoppen, link naar de webshop of eventpagina en zonder JSON-LD; een event met een beschrijving
+  krijgt *Meer informatie*. Zonder `past: true` in het antwoord (een oudere EventVOX, die de komende events geeft)
+  niets, en een beheerder een melding.
+- Blokpatronen (`includes/class-patterns.php`): categorie EventVOX met agenda, kalender, voorpagina, terugblik,
+  sponsoren en vrijwilliger worden; alleen core-blokken en blokken van de plugin.
 - Komende events met `filter="ja"`: boven de lijst een zoekveld en (bij meer dan één) een keuze van plaats en maand
   (`filter_bar()`); elk event heeft `data-evx-text`, `data-evx-place` en `data-evx-month`, `assets/filter.js` zet
   `hidden` op wat niet past (hoofdletters en accenten tellen niet) en toont *Geen events gevonden*.

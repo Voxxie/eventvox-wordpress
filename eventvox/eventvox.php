@@ -37,6 +37,7 @@ require_once EVENTVOX_DIR . 'includes/class-blocks.php';
 require_once EVENTVOX_DIR . 'includes/class-updater.php';
 require_once EVENTVOX_DIR . 'includes/class-builder.php';
 require_once EVENTVOX_DIR . 'includes/class-countdown.php';
+require_once EVENTVOX_DIR . 'includes/class-patterns.php';
 require_once EVENTVOX_DIR . 'includes/class-event-page.php';
 
 EventVOX_Settings::init();
@@ -48,6 +49,7 @@ EventVOX_Blocks::init();
 EventVOX_Updater::init();
 EventVOX_Builder::init();
 EventVOX_Countdown::init();
+EventVOX_Patterns::init();
 EventVOX_Event_Page::init();
 
 // A link to the settings in the list of plugins
