@@ -35,7 +35,14 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 - Komende events met `weergave="kalender"` (`EventVOX_Lists::calendar()`): de komende events (50, met `alle=` zoals
   de lijst) per maand in een raster van weken (maandag eerst); de maand uit `?evx_maand=2027-02` (tussen deze maand en
   de laatste met een event), anders de eerste maand met een event; een event van meer dagen op elke dag (hoogstens 31,
-  een einde tot 06:00 telt niet als dag); smal (CSS) alleen de dagen met een event onder elkaar.
+  een einde tot 06:00 telt niet als dag); smal (CSS) alleen de dagen met een event onder elkaar. De server tekent elke
+  maand van deze tot de laatste met een event (hoogstens 24) als `.eventvox-cal-month`, de gekozen zichtbaar;
+  `assets/calendar.js` wisselt bij een klik op de pijl zonder te laden en zet `?evx_maand=` met `replaceState` in het
+  adres (niet in de beheeromgeving); zonder script zijn de pijlen gewone links.
+- Levend voorbeeld: `countdown.js`, `filter.js` en `calendar.js` (`EventVOX_Blocks::LIVE_SCRIPTS`) zoeken bij elke
+  tik of klik opnieuw in het hele document (of luisteren op `document`), zodat inhoud die later komt ook werkt; ze
+  worden in de beheeromgeving geladen via `enqueue_block_assets` (de blokeditor, ook in zijn frame) en op de pagina
+  van Shortcode maken. Op de site laadt alleen de pagina met dat blok het script.
 - Komende events met `voorbij="ja"` (`jaar=`): `GET /public/shop/{tenant}/events?past=1[&year=]`, de laatste eerst,
   zonder prijs, labels, knoppen, link naar de webshop of eventpagina en zonder JSON-LD; een event met een beschrijving
   krijgt *Meer informatie*. Zonder `past: true` in het antwoord (een oudere EventVOX, die de komende events geeft)

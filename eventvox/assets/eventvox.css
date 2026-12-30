@@ -517,7 +517,6 @@
     margin: 0 0 0.3em;
     line-height: 1.25;
     overflow-wrap: break-word;
-    hyphens: auto;
 }
 .eventvox-calendar {
     margin-bottom: 1em;
@@ -565,4 +564,7 @@
     .eventvox-cal-day ul {
         margin: 0;
     }
+}
+.eventvox-cal-month[hidden] {
+    display: none;
 }

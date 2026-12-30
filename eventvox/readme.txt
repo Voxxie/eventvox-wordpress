@@ -104,6 +104,10 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* In de blokeditor en bij Shortcode maken is het voorbeeld nu levend: het aftellen loopt, je bladert door de kalender en
+  zoeken en filteren werkt, zoals op de site.
+* Kalender: bladeren naar een andere maand gaat zonder de pagina opnieuw te laden (het adres gaat mee, zodat een link
+  naar die maand werkt).
 * Komende events als kalender: `weergave="kalender"` toont een maand met de events op hun dag, met links naar de vorige
   en volgende maand. Op een telefoon staan alleen de dagen met een event onder elkaar.
 * Terugblik: `voorbij="ja"` toont de events die voorbij zijn, de laatste eerst, zonder prijs of knop (met `jaar="2026"`

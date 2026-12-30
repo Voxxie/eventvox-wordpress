@@ -107,7 +107,24 @@ class EventVOX_Blocks
     public static function init()
     {
         add_action('init', [__CLASS__, 'register']);
+        add_action('enqueue_block_assets', [__CLASS__, 'editor_scripts']);
     }
+
+    /** The scripts that make the content of the blocks live (the countdown runs, the calendar pages, the filter
+     * filters), also in the preview in the editor: enqueue_block_assets reaches the editor's frame too. The site
+     * itself loads each only on a page that has the block (the render functions enqueue it). */
+    public static function editor_scripts()
+    {
+        if (!is_admin()) {
+            return;
+        }
+        foreach (self::LIVE_SCRIPTS as $handle => $file) {
+            wp_enqueue_script($handle, EVENTVOX_URL . 'assets/' . $file, [], EVENTVOX_VERSION, true);
+        }
+    }
+
+    /** handle => file of the scripts for the content of the blocks */
+    const LIVE_SCRIPTS = ['eventvox-countdown' => 'countdown.js', 'eventvox-filter' => 'filter.js', 'eventvox-calendar' => 'calendar.js'];
 
     public static function register()
     {

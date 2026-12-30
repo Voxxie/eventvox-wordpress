@@ -593,7 +593,9 @@ class EventVOX_Lists
             $first_month = $first_month === null ? $month : min($first_month, $month);
             $last_month = max($last_month, $month);
         }
-        $month = $first_month ?: $this_month;
+        // Two years ahead at most
+        $last_month = min($last_month, $this_month->modify('+23 months'));
+        $month = min($first_month ?: $this_month, $last_month);
         $asked = isset($_GET[self::CALENDAR_PARAM]) ? sanitize_text_field(wp_unslash($_GET[self::CALENDAR_PARAM])) : '';
         if (preg_match('/^\d{4}-\d{2}$/', $asked)) {
             try {
@@ -605,9 +607,23 @@ class EventVOX_Lists
                 // The default month then
             }
         }
+        // Every month from this one to the last with an event (at most 24), the chosen one visible; assets/calendar.js
+        // switches between them without loading the page (the links work without it, by ?evx_maand=)
+        wp_enqueue_script('eventvox-calendar', EVENTVOX_URL . 'assets/calendar.js', [], EVENTVOX_VERSION, true);
+        $out = '';
+        for ($shown = $this_month, $n = 0; $shown <= $last_month && $n < 24; $shown = $shown->modify('+1 month'), $n++) {
+            $out .= self::calendar_month($shown, $shown == $month, $by_day, $this_month, $last_month, $now, $tz, $args, $tenant, $page, $with_page);
+        }
+        return '<div class="eventvox-calendar" id="eventvox-kalender">' . $out . '</div>';
+    }
+
+    /** One month of the calendar: the arrows and the title, the grid of weeks, and a line when it has no events */
+    private static function calendar_month(DateTimeImmutable $month, $visible, array $by_day, DateTimeImmutable $this_month,
+        DateTimeImmutable $last_month, DateTimeImmutable $now, DateTimeZone $tz, array $args, $tenant, $page, $with_page)
+    {
         $link = function (DateTimeImmutable $to, $text, $class) {
-            return '<a class="' . esc_attr($class) . '" rel="nofollow" href="' . esc_url(add_query_arg(self::CALENDAR_PARAM, $to->format('Y-m')) . '#eventvox-kalender') . '">'
-                . esc_html($text) . '</a>';
+            return '<a class="' . esc_attr($class) . '" rel="nofollow" data-evx-month="' . esc_attr($to->format('Y-m')) . '" href="'
+                . esc_url(add_query_arg(self::CALENDAR_PARAM, $to->format('Y-m')) . '#eventvox-kalender') . '">' . esc_html($text) . '</a>';
         };
         $before = $month->modify('-1 month');
         $after = $month->modify('+1 month');
@@ -648,7 +664,7 @@ class EventVOX_Lists
                 . '</div>';
             $day = $day->modify('+1 day');
         }
-        return '<div class="eventvox-calendar" id="eventvox-kalender">' . $nav
+        return '<div class="eventvox-cal-month" data-month="' . esc_attr($month->format('Y-m')) . '"' . ($visible ? '' : ' hidden') . '>' . $nav
             . '<div class="eventvox-cal-grid">' . $head . $cells . '</div>'
             . ($any ? '' : '<p class="eventvox-empty eventvox-cal-none">' . esc_html__('Geen events in deze maand.', 'eventvox') . '</p>')
             . '</div>';

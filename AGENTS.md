@@ -19,7 +19,9 @@
 - `eventvox/assets/`: plain JS and CSS, no build step. `embed.js` resizes the frames (messages `{ source:
   'eventvox-shop', type: 'height' | 'top' }`, only from the frame itself and the EventVOX origin); `blocks.js`
   registers the blocks with `wp.element` calls, the server renders them (`render_callback`); `builder.js`,
-  `countdown.js` and `filter.js` for the shortcode maker, the countdown and the filter above Komende events.
+  `countdown.js`, `filter.js` and `calendar.js` for the shortcode maker, the countdown, the filter above Komende events and
+  the months of the calendar; these three also run in the editor's preview (`EventVOX_Blocks::LIVE_SCRIPTS`), so they
+  must work on content that arrives later (search the document each time, or listen on `document`).
 - `bin/build-zip.sh <version>` makes `eventvox.zip` with that version written into the header, the constant and
   `readme.txt`. `.github/workflows/release.yml` runs it for a published release and attaches the zip;
   `check.yml` lints PHP 7.4 and 8.3 and builds a zip on every push. `new-release.yml` (*Release maken*, a button in

@@ -49,6 +49,10 @@ class EventVOX_Builder
         }
         wp_enqueue_style('eventvox', EVENTVOX_URL . 'assets/eventvox.css', [], EVENTVOX_VERSION);
         wp_enqueue_script('eventvox-builder', EVENTVOX_URL . 'assets/builder.js', [], EVENTVOX_VERSION, true);
+        // So the preview is live too: the countdown runs, the calendar pages, the filter filters
+        foreach (EventVOX_Blocks::LIVE_SCRIPTS as $handle => $file) {
+            wp_enqueue_script($handle, EVENTVOX_URL . 'assets/' . $file, [], EVENTVOX_VERSION, true);
+        }
         wp_localize_script('eventvox-builder', 'eventvoxBuilder', [
             'ajax' => admin_url('admin-ajax.php'),
             'action' => self::ACTION,
