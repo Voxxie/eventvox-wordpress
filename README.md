@@ -25,6 +25,16 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
   adres van EventVOX. EventVOX staat dat inlijsten toe op https-sites (`frame-ancestors 'self' https:`).
 - De lijsten worden op de server opgehaald (`wp_remote_get`, zonder login) en een paar minuten bewaard in een
   transient; een fout één minuut. Bezoekers zien niets als er niets te tonen is, beheerders een korte melding.
+  Antwoordt EventVOX niet (geen verbinding, time-out, 5xx, 408, 429), dan het laatste goede antwoord van de afgelopen
+  week (`eventvox_api_last_<md5>`, `EventVOX_API::$stale`); een 400/403/404 is een antwoord en krijgt geen oude kopie.
+  De eerste storing staat in de optie `eventvox_api_problem` (weg na het volgende goede antwoord).
+- Sitegezondheid (`includes/class-health.php`): test *Koppeling met EventVOX* vraagt `events?limit=1` zonder cache;
+  goed, niet ingesteld (aanbevolen), organisatie onbekend (404) of niet bereikbaar (kritiek, met *Gemerkt sinds*).
+- Sitemap met Yoast SEO of Rank Math (`includes/class-seo-sitemap.php`): die zetten `wp-sitemap.xml` uit; de plugin
+  dient zelf `/eventvox-sitemap.xml` (zonder mooie permalinks `/?eventvox_sitemap=1`) met de pagina's van de events en
+  zet die in hun index (`wpseo_sitemap_index`, `rank_math/sitemap/index`). Alleen met een pagina per event.
+- Komende events met `plaats=` (per komma, de plaats bevat het) en `zoek=` (alle woorden in naam of plaats), zonder
+  hoofdletters en accenten (`EventVOX_Lists::fixed_filter`): uit een lijst van 50, daarna zoveel als gevraagd.
 - Instellingen > EventVOX: organisatie-ID (tenant-UUID, in EventVOX bij Webshop > Delen), de pagina's met de
   iframes (daar linken de widgets naartoe), en onder Geavanceerd de adressen van EventVOX en de API.
 - Shortcode maken (`includes/class-builder.php`, `assets/builder.js`): onderaan Instellingen > EventVOX eerst *Wat wil
@@ -35,7 +45,14 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 - Komende events met `weergave="kalender"` (`EventVOX_Lists::calendar()`): de komende events (50, met `alle=` zoals
   de lijst) per maand in een raster van weken (maandag eerst); de maand uit `?evx_maand=2027-02` (tussen deze maand en
   de laatste met een event), anders de eerste maand met een event; een event van meer dagen op elke dag (hoogstens 31,
-  een einde tot 06:00 telt niet als dag); smal (CSS) alleen de dagen met een event onder elkaar.
+  een einde tot 06:00 telt niet als dag); smal (CSS) alleen de dagen met een event onder elkaar. De server tekent elke
+  maand van deze tot de laatste met een event (hoogstens 24) als `.eventvox-cal-month`, de gekozen zichtbaar;
+  `assets/calendar.js` wisselt bij een klik op de pijl zonder te laden en zet `?evx_maand=` met `replaceState` in het
+  adres (niet in de beheeromgeving); zonder script zijn de pijlen gewone links.
+- Levend voorbeeld: `countdown.js`, `filter.js` en `calendar.js` (`EventVOX_Blocks::LIVE_SCRIPTS`) zoeken bij elke
+  tik of klik opnieuw in het hele document (of luisteren op `document`), zodat inhoud die later komt ook werkt; ze
+  worden in de beheeromgeving geladen via `enqueue_block_assets` (de blokeditor, ook in zijn frame) en op de pagina
+  van Shortcode maken. Op de site laadt alleen de pagina met dat blok het script.
 - Komende events met `voorbij="ja"` (`jaar=`): `GET /public/shop/{tenant}/events?past=1[&year=]`, de laatste eerst,
   zonder prijs, labels, knoppen, link naar de webshop of eventpagina en zonder JSON-LD; een event met een beschrijving
   krijgt *Meer informatie*. Zonder `past: true` in het antwoord (een oudere EventVOX, die de komende events geeft)

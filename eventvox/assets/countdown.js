@@ -1,13 +1,15 @@
 /* EventVOX aftellen (includes/class-countdown.php): keeps the tiles running each second, from the moment in data-until
    (so a cached page counts right too). At that moment: the text for then (Nu bezig, De kaartverkoop is begonnen) and,
-   for a sale, the button; after data-over (the end of the event) that text goes away. */
+   for a sale, the button; after data-over (the end of the event) that text goes away. It looks for the boxes on every
+   tick, so a box that comes later (the preview of a block in the editor, the shortcode maker) runs too. */
 (function () {
-    var boxes = document.querySelectorAll('.eventvox-countdown-box[data-until]');
-    if (!boxes.length) {
+    if (window.eventvoxCountdown) {
         return;
     }
+    window.eventvoxCountdown = true;
     function tick() {
         var now = Date.now();
+        var boxes = document.querySelectorAll('.eventvox-countdown-box[data-until]');
         for (var i = 0; i < boxes.length; i++) {
             var box = boxes[i];
             var until = Date.parse(box.getAttribute('data-until'));

@@ -66,6 +66,8 @@ class EventVOX_Blocks
                     'event_page' => ['type' => 'boolean', 'default' => true, 'label' => __('Naar de pagina van het event op deze site (als die er is)', 'eventvox')],
                     'past' => ['type' => 'boolean', 'default' => false, 'label' => __('Voorbije events (terugblik), de laatste eerst', 'eventvox')],
                     'year' => ['type' => 'string', 'default' => '', 'label' => __('Bij voorbije events: alleen dit jaar (bijv. 2026; leeg: alle)', 'eventvox')],
+                    'place' => ['type' => 'string', 'default' => '', 'label' => __('Alleen op deze plaats (deel van de naam, per komma; leeg: overal)', 'eventvox')],
+                    'search' => ['type' => 'string', 'default' => '', 'label' => __('Alleen events met deze woorden in de naam of plaats', 'eventvox')],
                 ] + $limit + $button + $bron + $link_style + $empty, function ($a) { return EventVOX_Lists::events($a); }],
             'pickup-rondes' => [__('EventVOX Pick-Up rondes', 'eventvox'), __('De Pick-Up rondes met plaats, met een aanmeldknop.', 'eventvox'), 'clock',
                 $limit + $button + $link_style + $empty, function ($a) { return EventVOX_Lists::pickups($a); }],
@@ -107,7 +109,24 @@ class EventVOX_Blocks
     public static function init()
     {
         add_action('init', [__CLASS__, 'register']);
+        add_action('enqueue_block_assets', [__CLASS__, 'editor_scripts']);
     }
+
+    /** The scripts that make the content of the blocks live (the countdown runs, the calendar pages, the filter
+     * filters), also in the preview in the editor: enqueue_block_assets reaches the editor's frame too. The site
+     * itself loads each only on a page that has the block (the render functions enqueue it). */
+    public static function editor_scripts()
+    {
+        if (!is_admin()) {
+            return;
+        }
+        foreach (self::LIVE_SCRIPTS as $handle => $file) {
+            wp_enqueue_script($handle, EVENTVOX_URL . 'assets/' . $file, [], EVENTVOX_VERSION, true);
+        }
+    }
+
+    /** handle => file of the scripts for the content of the blocks */
+    const LIVE_SCRIPTS = ['eventvox-countdown' => 'countdown.js', 'eventvox-filter' => 'filter.js', 'eventvox-calendar' => 'calendar.js'];
 
     public static function register()
     {

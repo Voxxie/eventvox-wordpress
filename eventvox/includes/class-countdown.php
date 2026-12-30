@@ -26,7 +26,7 @@ class EventVOX_Countdown
                 'done_text' => $atts['klaar'], 'seconds' => EventVOX_Lists::yes($atts['seconden'], true), 'bron' => $atts['bron'],
                 'site_style' => EventVOX_Lists::yes($atts['stijl'], true), 'empty' => $atts['leeg'], 'hide_empty' => $hide]);
         });
-        add_action('wp_enqueue_scripts', function () {
+        add_action('init', function () {
             wp_register_script('eventvox-countdown', EVENTVOX_URL . 'assets/countdown.js', [], EVENTVOX_VERSION, true);
         });
     }

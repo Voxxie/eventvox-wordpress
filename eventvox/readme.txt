@@ -54,6 +54,9 @@ Shortcodes:
   tekst op de plek van de prijs
 * `[eventvox_events weergave="kaarten" kolommen="3"]`: zoveel kaarten naast elkaar (1 tot 4; op een tablet hoogstens 2,
   op een telefoon 1). Zonder `kolommen` zoveel als er passen
+* `[eventvox_events plaats="Dorpshuis, Kerk"]`: alleen de events waarvan de plaats dit bevat (per komma meer plaatsen);
+  `zoek="concert"`: alleen de events met deze woorden in de naam of plaats. Hoofdletters en accenten tellen niet. Ook in
+  het blok en bij Shortcode maken.
 * `[eventvox_events niet="Besloten, Bestuursvergadering"]`: die events niet tonen. Per komma het begin van een naam of
   het ID van een event (of de link naar de webshop). Ook in het blok en de widget.
 * `bron="<code>"` bij `[eventvox_webshop]`, `[eventvox_aanbod]` en `[eventvox_events]` (ook in die blokken): bestellingen
@@ -104,6 +107,17 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Komende events: `plaats="Dorpshuis"` en `zoek="concert"` maken een vaste keuze voor die lijst (ook de kalender en het
+  blok), bijvoorbeeld een agenda per zaal. Meer plaatsen per komma.
+* Is EventVOX even niet bereikbaar, dan toont de site de events die hij de afgelopen week het laatst kreeg, in plaats
+  van niets.
+* Hulpmiddelen > Sitegezondheid controleert of de site EventVOX bereikt en de organisatie vindt.
+* Met Yoast SEO of Rank Math staan de pagina's van de events nu ook in de sitemap (die plugins zetten de sitemap van
+  WordPress uit).
+* In de blokeditor en bij Shortcode maken is het voorbeeld nu levend: het aftellen loopt, je bladert door de kalender en
+  zoeken en filteren werkt, zoals op de site.
+* Kalender: bladeren naar een andere maand gaat zonder de pagina opnieuw te laden (het adres gaat mee, zodat een link
+  naar die maand werkt).
 * Komende events als kalender: `weergave="kalender"` toont een maand met de events op hun dag, met links naar de vorige
   en volgende maand. Op een telefoon staan alleen de dagen met een event onder elkaar.
 * Terugblik: `voorbij="ja"` toont de events die voorbij zijn, de laatste eerst, zonder prijs of knop (met `jaar="2026"`

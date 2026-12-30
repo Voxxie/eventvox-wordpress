@@ -22,7 +22,7 @@ class EventVOX_Builder
             'weergave' => 'lijst', 'aantal' => '', 'kolommen' => '', 'event' => '', 'niet' => '', 'alle' => '', 'uitverkocht' => 'ja', 'filter' => '',
             'zonder_tickets_tekst' => '', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop' => '', 'knop_uitlijning' => 'links',
             'label_tickets' => 'ja', 'label_laatste_kans' => 'ja', 'label_dag' => 'ja', 'datumvlak' => 'ja', 'eventpagina' => 'ja', 'zoekmachines' => 'ja', 'leeg' => '',
-            'voorbij' => '', 'jaar' => '',
+            'voorbij' => '', 'jaar' => '', 'plaats' => '', 'zoek' => '',
         ],
         'eventvox_aanbod' => ['event' => '', 'event_naam' => '', 'aantal' => '', 'producten' => 'ja', 'knop' => '', 'leeg' => ''],
         'eventvox_aftellen' => ['tot' => 'start', 'event' => '', 'event_naam' => '', 'seconden' => 'ja', 'knop' => '', 'klaar' => '', 'leeg' => ''],
@@ -49,6 +49,10 @@ class EventVOX_Builder
         }
         wp_enqueue_style('eventvox', EVENTVOX_URL . 'assets/eventvox.css', [], EVENTVOX_VERSION);
         wp_enqueue_script('eventvox-builder', EVENTVOX_URL . 'assets/builder.js', [], EVENTVOX_VERSION, true);
+        // So the preview is live too: the countdown runs, the calendar pages, the filter filters
+        foreach (EventVOX_Blocks::LIVE_SCRIPTS as $handle => $file) {
+            wp_enqueue_script($handle, EVENTVOX_URL . 'assets/' . $file, [], EVENTVOX_VERSION, true);
+        }
         wp_localize_script('eventvox-builder', 'eventvoxBuilder', [
             'ajax' => admin_url('admin-ajax.php'),
             'action' => self::ACTION,
@@ -113,6 +117,8 @@ class EventVOX_Builder
                     ['check', 'alle', __('Ook events zonder tickets (als agenda)', 'eventvox'), 'ja', ''],
                     ['check', 'uitverkocht', __('Uitverkochte events tonen', 'eventvox'), '', 'nee'],
                 ]],
+                [__('Alleen deze events', 'eventvox'), [['text', 'plaats', __('Plaats, bijv. Dorpshuis', 'eventvox')], ['text', 'zoek', __('Woorden, bijv. concert', 'eventvox')]],
+                    __('Een vaste keuze voor deze lijst: de plaats bevat dit (meer plaatsen per komma), de naam of plaats bevat alle woorden.', 'eventvox')],
                 [__('Zoeken', 'eventvox'), [['check', 'filter', __('Zoeken en filteren (plaats, maand) boven de lijst', 'eventvox'), 'ja', '']]],
                 [__('Terugblik', 'eventvox'), [['check', 'voorbij', __('Voorbije events in plaats van komende, de laatste eerst', 'eventvox'), 'ja', ''], ['text', 'jaar', __('Jaar, bijv. 2026', 'eventvox')]],
                     __('Leeg jaar: alle jaren. Niet bij de kalender.', 'eventvox')],
