@@ -25,6 +25,16 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
   adres van EventVOX. EventVOX staat dat inlijsten toe op https-sites (`frame-ancestors 'self' https:`).
 - De lijsten worden op de server opgehaald (`wp_remote_get`, zonder login) en een paar minuten bewaard in een
   transient; een fout één minuut. Bezoekers zien niets als er niets te tonen is, beheerders een korte melding.
+  Antwoordt EventVOX niet (geen verbinding, time-out, 5xx, 408, 429), dan het laatste goede antwoord van de afgelopen
+  week (`eventvox_api_last_<md5>`, `EventVOX_API::$stale`); een 400/403/404 is een antwoord en krijgt geen oude kopie.
+  De eerste storing staat in de optie `eventvox_api_problem` (weg na het volgende goede antwoord).
+- Sitegezondheid (`includes/class-health.php`): test *Koppeling met EventVOX* vraagt `events?limit=1` zonder cache;
+  goed, niet ingesteld (aanbevolen), organisatie onbekend (404) of niet bereikbaar (kritiek, met *Gemerkt sinds*).
+- Sitemap met Yoast SEO of Rank Math (`includes/class-seo-sitemap.php`): die zetten `wp-sitemap.xml` uit; de plugin
+  dient zelf `/eventvox-sitemap.xml` (zonder mooie permalinks `/?eventvox_sitemap=1`) met de pagina's van de events en
+  zet die in hun index (`wpseo_sitemap_index`, `rank_math/sitemap/index`). Alleen met een pagina per event.
+- Komende events met `plaats=` (per komma, de plaats bevat het) en `zoek=` (alle woorden in naam of plaats), zonder
+  hoofdletters en accenten (`EventVOX_Lists::fixed_filter`): uit een lijst van 50, daarna zoveel als gevraagd.
 - Instellingen > EventVOX: organisatie-ID (tenant-UUID, in EventVOX bij Webshop > Delen), de pagina's met de
   iframes (daar linken de widgets naartoe), en onder Geavanceerd de adressen van EventVOX en de API.
 - Shortcode maken (`includes/class-builder.php`, `assets/builder.js`): onderaan Instellingen > EventVOX eerst *Wat wil

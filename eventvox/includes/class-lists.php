@@ -76,7 +76,7 @@ class EventVOX_Lists
             $atts = shortcode_atts(['aantal' => 5, 'knop' => '', 'bron' => '', 'stijl' => 'ja', 'leeg' => '', 'event' => '', 'event_naam' => '',
                 'niet' => '', 'weergave' => 'lijst', 'kooptekst' => '', 'uitverkocht_tekst' => '', 'knop_uitlijning' => '', 'kolommen' => '', 'zoekmachines' => 'ja', 'alle' => '',
                 'zonder_tickets_tekst' => '', 'uitverkocht' => 'ja', 'label_tickets' => 'ja', 'label_laatste_kans' => 'ja', 'label_dag' => 'ja',
-                'datumvlak' => 'ja', 'eventpagina' => 'ja', 'filter' => '', 'voorbij' => '', 'jaar' => ''], $atts, 'eventvox_events');
+                'datumvlak' => 'ja', 'eventpagina' => 'ja', 'filter' => '', 'voorbij' => '', 'jaar' => '', 'plaats' => '', 'zoek' => ''], $atts, 'eventvox_events');
             // weergave="zijbalk" without aantal: the next 3; filter="ja" without aantal: 20, so there is something to filter
             if (self::event_view($atts['weergave']) === 'zijbalk' && !isset($raw['aantal'])) {
                 $atts['aantal'] = 3;
@@ -88,7 +88,8 @@ class EventVOX_Lists
                 'exclude' => $atts['niet'], 'view' => $atts['weergave'], 'buy_text' => $atts['kooptekst'], 'soldout_text' => $atts['uitverkocht_tekst'], 'button_align' => $atts['knop_uitlijning'], 'columns' => $atts['kolommen'], 'seo' => $atts['zoekmachines'], 'all' => $atts['alle'],
                 'no_tickets_text' => $atts['zonder_tickets_tekst'], 'hide_soldout' => !self::yes($atts['uitverkocht'], true),
                 'label_left' => $atts['label_tickets'], 'label_last' => $atts['label_laatste_kans'], 'label_day' => $atts['label_dag'], 'date_tile' => $atts['datumvlak'],
-                'event_page' => $atts['eventpagina'], 'filter' => $atts['filter'], 'past' => $atts['voorbij'], 'year' => $atts['jaar']]);
+                'event_page' => $atts['eventpagina'], 'filter' => $atts['filter'], 'past' => $atts['voorbij'], 'year' => $atts['jaar'],
+                'place' => $atts['plaats'], 'search' => $atts['zoek']]);
         });
         add_shortcode('eventvox_aanbod', function ($atts) {
             $hide = self::hide_empty($atts);
@@ -353,6 +354,44 @@ class EventVOX_Lists
         return [$ids, $names];
     }
 
+    /** Lower case without accents, to compare what an editor typed with a name or a place */
+    private static function plain($text)
+    {
+        return remove_accents(mb_strtolower(trim((string) $text)));
+    }
+
+    /**
+     * plaats="Dorpshuis, Kerk" and zoek="concert": a fixed choice for this list. The place matches when it contains one
+     * of the parts (per comma); zoek wants every word in the name or the place. Upper and lower case and accents alike.
+     */
+    private static function fixed_filter(array $args)
+    {
+        $places = array_values(array_filter(array_map([__CLASS__, 'plain'], explode(',', (string) ($args['place'] ?? ''))), 'strlen'));
+        $words = array_values(array_filter(preg_split('/\s+/u', self::plain($args['search'] ?? '')) ?: [], 'strlen'));
+        if (!$places && !$words) {
+            return null;
+        }
+        return function ($event) use ($places, $words) {
+            $place = self::plain($event['location'] ?? '');
+            if ($places) {
+                $hit = false;
+                foreach ($places as $part) {
+                    $hit = $hit || ($place !== '' && strpos($place, $part) !== false);
+                }
+                if (!$hit) {
+                    return false;
+                }
+            }
+            $hay = self::plain(($event['name'] ?? '') . ' ' . $place);
+            foreach ($words as $word) {
+                if (strpos($hay, $word) === false) {
+                    return false;
+                }
+            }
+            return true;
+        };
+    }
+
     /** Whether niet="..." leaves this event out */
     private static function excluded(array $event, array $ids, array $names)
     {
@@ -378,6 +417,7 @@ class EventVOX_Lists
         $only = array_values(array_filter(array_map([EventVOX_Settings::class, 'event_id'], explode(',', (string) ($args['event'] ?? '')))));
         [$not_ids, $not_names] = self::exclusions($args['exclude'] ?? '');
         $view = self::event_view($args['view'] ?? '');
+        $fixed = self::fixed_filter($args);
         // The calendar shows every coming event EventVOX gives (at most 50), a month at a time
         $calendar = $view === 'kalender';
         $limit = $calendar ? 50 : self::limit($args['limit'] ?? 5);
@@ -389,7 +429,7 @@ class EventVOX_Lists
         // uitverkocht="nee": the sold-out ones are left out afterwards, so ask more (not for an archive: nothing is on sale)
         $hide_soldout = !$past && self::yes($args['hide_soldout'] ?? '', false);
         $query = $past ? '&past=1' . ($year !== '' ? '&year=' . $year : '') : ($all ? '&all=1' : '');
-        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only || $not_ids || $not_names || $hide_soldout ? 50 : $limit) . $query);
+        $answer = EventVOX_API::get('/public/shop/' . $tenant . '/events?limit=' . ($only || $not_ids || $not_names || $fixed || $hide_soldout ? 50 : $limit) . $query);
         if (is_wp_error($answer)) {
             return self::problem($answer);
         }
@@ -414,6 +454,10 @@ class EventVOX_Lists
             $events = array_slice(array_values(array_filter($events, function ($e) use ($not_ids, $not_names) {
                 return !self::excluded($e, $not_ids, $not_names);
             })), 0, $cut);
+        }
+        if ($fixed) {
+            // plaats="..." / zoek="...": only those, then as many as asked
+            $events = array_slice(array_values(array_filter($events, $fixed)), 0, $cut);
         }
         $note = self::event_note($args['event'] ?? '');
         $page = EventVOX_Settings::page_link('shop_page');

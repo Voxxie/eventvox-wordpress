@@ -16,6 +16,7 @@ delete_option('widget_eventvox_sponsors');
 delete_option('widget_eventvox_countdown');
 // The rewrite rule of the pages per event (EventVOX_Event_Page) goes with the next flush
 delete_option('eventvox_rewrite');
+delete_option('eventvox_api_problem');
 flush_rewrite_rules(false);
 
 global $wpdb;

@@ -39,6 +39,8 @@ require_once EVENTVOX_DIR . 'includes/class-builder.php';
 require_once EVENTVOX_DIR . 'includes/class-countdown.php';
 require_once EVENTVOX_DIR . 'includes/class-patterns.php';
 require_once EVENTVOX_DIR . 'includes/class-event-page.php';
+require_once EVENTVOX_DIR . 'includes/class-health.php';
+require_once EVENTVOX_DIR . 'includes/class-seo-sitemap.php';
 
 EventVOX_Settings::init();
 EventVOX_Style::init();
@@ -51,6 +53,8 @@ EventVOX_Builder::init();
 EventVOX_Countdown::init();
 EventVOX_Patterns::init();
 EventVOX_Event_Page::init();
+EventVOX_Health::init();
+EventVOX_SEO_Sitemap::init();
 
 // A link to the settings in the list of plugins
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {
