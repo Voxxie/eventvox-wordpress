@@ -16,6 +16,8 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
 | Pick-Up rondes | `[eventvox_pickup_rondes]`, widget, blok | `GET /public/pickups/{tenant}` |
 | Vrijwilliger worden | `[eventvox_vrijwilliger_worden]`, widget, blok | `GET /public/shop/{tenant}` (`volunteer_signup`, `volunteer_intro`); `intro="nee"` alleen de knop |
 | Knop | `[eventvox_knop]`, blok | één knop (`tekst=`, `event=`, `bron=`) met de opmaak van het core-blok Knoppen (`wp-block-buttons` > `wp-block-button` > `a.wp-block-button__link.wp-element-button`), zodat het thema er zijn knopstijl op zet; de stijlen `wp-block-button(s)` worden geladen als ze geregistreerd zijn (blokthema's laden ze anders alleen bij een echt Knoppen-blok). Link zoals bij Aanbod (`shop_link`) |
+| Aftellen | `[eventvox_aftellen]`, widget, blok | `includes/class-countdown.php`: uit `GET /public/shop/{tenant}/events?limit=50&all=1` het gekozen event (`event=`, `event_naam=` in die lijst), anders het eerste dat te koop is; `tot="verkoop"`: tot de vroegste `sale_starts_at` (status `soon` van `offer_state`), anders het eerste event met die status; de server tekent de tegels, `assets/countdown.js` telt in de browser verder vanaf `data-until` (UTC), toont daarna de tekst van `klaar=` (en bij de verkoop de knop) en haalt die tekst na `data-over` (het einde) weer weg |
+| Pagina per event | Instelling *Pagina per event*, `[eventvox_event]`, blok | `includes/class-event-page.php`: rewrite-regel `^<pad van de pagina>/([^/]+)/?$` → `page_id=<pagina>&eventvox_event=<naam>` (opnieuw geflusht als `eventvox_rewrite` niet meer klopt: andere pagina, ander pad of andere permalinks; zonder mooie permalinks `?eventvox_event=`); de naam is `sanitize_title()` van het event uit `events?limit=50&all=1`, met de datum (en zo nodig het begin van het ID) als een eerder event dezelfde naam heeft, een ID werkt ook; een onbekende naam geeft een 404; titel (`the_title`, `document_title_parts`, Yoast `wpseo_*`, Rank Math), canonical, description en `og:` van het event (zonder SEO-plugin eigen tags, `rel_canonical` van WordPress weg); zonder `[eventvox_event]` of het blok op de pagina vervangt `the_content` de inhoud door het event; de events in `wp-sitemap.xml` (`includes/class-sitemap.php`, alleen als WordPress sitemaps heeft); Komende events (naam en afbeelding), Aftellen en de JSON-LD (`url`) linken naar de pagina, de knop Kopen blijft naar de webshop gaan |
 | Sponsoren | `[eventvox_sponsoren]`, widget, blok | `GET /public/sponsors/{tenant}[?year=]` (de actieve sponsoren van het jaar: `name`, `package` 0–4, `website`, `logo_url`); per pakket van hoog naar laag, logo met link naar `website` (`rel="sponsored"`), zonder logo de naam; `aantal=` (na het sorteren), `alleen_logos="ja"` |
 
 - De iframes groeien mee met hun inhoud: de EventVOX-pagina's sturen `{ source: 'eventvox-shop', type: 'height' }`
@@ -25,10 +27,14 @@ gebruikers in `eventvox/readme.txt` en op de docs-site.
   transient; een fout één minuut. Bezoekers zien niets als er niets te tonen is, beheerders een korte melding.
 - Instellingen > EventVOX: organisatie-ID (tenant-UUID, in EventVOX bij Webshop > Delen), de pagina's met de
   iframes (daar linken de widgets naartoe), en onder Geavanceerd de adressen van EventVOX en de API.
-- Shortcode maken (`includes/class-builder.php`, `assets/builder.js`): onderaan Instellingen > EventVOX de opties van
-  `[eventvox_events]`; het script bouwt de shortcode (alleen wat van `EventVOX_Builder::ATTRIBUTES` afwijkt) en vraagt
-  na 400 ms een voorbeeld via admin-ajax `eventvox_preview` (alleen `manage_options` met nonce; alleen die attributen,
-  als tekst, zonder `"` en `[]`), dat de plugin zelf met `do_shortcode` tekent.
+- Shortcode maken (`includes/class-builder.php`, `assets/builder.js`): onderaan Instellingen > EventVOX eerst *Wat wil
+  je maken?* (een shortcode uit `EventVOX_Builder::SHORTCODES`), dan de opties daarvan; het script bouwt de shortcode
+  (alleen wat van de standaard afwijkt) en vraagt na 400 ms een voorbeeld via admin-ajax `eventvox_preview` (alleen
+  `manage_options` met nonce; alleen een shortcode uit die lijst met zijn attributen, als tekst, zonder `"` en `[]`),
+  dat de plugin zelf met `do_shortcode` tekent.
+- Komende events met `filter="ja"`: boven de lijst een zoekveld en (bij meer dan één) een keuze van plaats en maand
+  (`filter_bar()`); elk event heeft `data-evx-text`, `data-evx-place` en `data-evx-month`, `assets/filter.js` zet
+  `hidden` op wat niet past (hoofdletters en accenten tellen niet) en toont *Geen events gevonden*.
 - De adressen van EventVOX (`https://eventvox.nl`) en de API (`https://api.eventvox.nl`) staan als standaard in
   `EventVOX_Settings::DEFAULTS` en worden alleen opgeslagen als iemand een ander adres invult (een testomgeving): zo
   krijgt elke site een nieuw adres met een update. Verhuist EventVOX weer, zet dan het oude adres in `OLD_DEFAULTS` en

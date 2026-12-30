@@ -1,7 +1,7 @@
 <?php
 /**
  * Classic widgets (Weergave > Widgets, also in the block widget editor under "Verouderde widget"): Aanbod, Komende events,
- * Pick-Up rondes, Vrijwilliger worden and Sponsoren. Each shows a title and the list of EventVOX_Lists.
+ * Pick-Up rondes, Vrijwilliger worden, Sponsoren and Aftellen. Each shows a title and the list of EventVOX_Lists.
  */
 
 if (!defined('ABSPATH')) {
@@ -18,6 +18,7 @@ class EventVOX_Widgets
             register_widget('EventVOX_Widget_Pickups');
             register_widget('EventVOX_Widget_Volunteer');
             register_widget('EventVOX_Widget_Sponsors');
+            register_widget('EventVOX_Widget_Countdown');
         });
     }
 }
@@ -166,6 +167,7 @@ class EventVOX_Widget_Events extends EventVOX_Widget
             'no_label_last' => [__('Geen label Laatste kans', 'eventvox'), '', 'check'],
             'no_label_day' => [__('Geen label Nu bezig / Vandaag / Morgen', 'eventvox'), '', 'check'],
             'no_date_tile' => [__('Geen datumvlak bij een event zonder afbeelding', 'eventvox'), '', 'check'],
+            'no_event_page' => [__('Rechtstreeks naar de webshop, niet naar de pagina van het event', 'eventvox'), '', 'check'],
             'exclude' => [__('Niet tonen: evenementen waarvan de naam begint met (of hun ID), met komma\'s', 'eventvox'), '', 'text'],
             'view' => [__('Weergave', 'eventvox'), 'lijst', 'view'],
             'buy_text' => [__('Kaarten: tekst van de knop (leeg: Kopen)', 'eventvox'), '', 'text'],
@@ -185,6 +187,7 @@ class EventVOX_Widget_Events extends EventVOX_Widget
             'label_last' => empty($instance['no_label_last']),
             'label_day' => empty($instance['no_label_day']),
             'date_tile' => empty($instance['no_date_tile']),
+            'event_page' => empty($instance['no_event_page']),
         ] + $instance);
     }
 }
@@ -280,5 +283,32 @@ class EventVOX_Widget_Sponsors extends EventVOX_Widget
     {
         // A sidebar: one grid of logos, highest package first, without headings
         return EventVOX_Lists::sponsors(['packages' => $instance['packages'], 'group' => false]);
+    }
+}
+
+class EventVOX_Widget_Countdown extends EventVOX_Widget
+{
+    public function __construct()
+    {
+        parent::__construct('eventvox_countdown', __('EventVOX: Aftellen', 'eventvox'),
+            ['description' => __('Aftellen tot een event of tot de start van de kaartverkoop.', 'eventvox'), 'show_instance_in_rest' => true]);
+    }
+
+    protected function fields()
+    {
+        return [
+            'title' => [__('Titel', 'eventvox'), '', 'text'],
+            'event' => [__('Evenement (leeg: het eerstvolgende)', 'eventvox'), '', 'event'],
+            'sale' => [__('Aftellen tot de kaartverkoop (niet tot het event)', 'eventvox'), '', 'check'],
+            'no_seconds' => [__('Zonder seconden', 'eventvox'), '', 'check'],
+            'button' => [__('Tekst van de knop', 'eventvox'), __('Kaarten kopen', 'eventvox'), 'text'],
+            'done_text' => [__('Tekst als het zover is (leeg: standaard)', 'eventvox'), '', 'text'],
+        ];
+    }
+
+    protected function content(array $instance)
+    {
+        return EventVOX_Countdown::render(['event' => $instance['event'], 'until' => !empty($instance['sale']) ? 'verkoop' : 'start',
+            'seconds' => empty($instance['no_seconds']), 'button' => $instance['button'], 'done_text' => $instance['done_text']]);
     }
 }

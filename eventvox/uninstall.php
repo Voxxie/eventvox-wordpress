@@ -13,6 +13,10 @@ delete_option('widget_eventvox_events');
 delete_option('widget_eventvox_pickups');
 delete_option('widget_eventvox_volunteer');
 delete_option('widget_eventvox_sponsors');
+delete_option('widget_eventvox_countdown');
+// The rewrite rule of the pages per event (EventVOX_Event_Page) goes with the next flush
+delete_option('eventvox_rewrite');
+flush_rewrite_rules(false);
 
 global $wpdb;
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",

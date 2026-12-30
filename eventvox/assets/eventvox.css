@@ -344,3 +344,101 @@
 .eventvox-members {
     margin: 0 0 1em;
 }
+/* Aftellen: the name, the tiles (days, hours, minutes, seconds) in the colour of the buttons, the date and a button */
+.eventvox-countdown-box {
+    text-align: center;
+}
+.eventvox-countdown-box > p {
+    margin: 0 0 0.6em;
+}
+.eventvox-countdown-name .eventvox-title {
+    font-size: 1.15em;
+}
+.eventvox-countdown-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5em;
+}
+.eventvox-countdown-tiles[hidden],
+.eventvox-countdown-done[hidden],
+.eventvox-countdown-later[hidden] {
+    display: none;
+}
+.eventvox-countdown-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 4.2em;
+    padding: 0.5em 0.4em;
+    border-radius: var(--evx-btn-radius, 6px);
+    background: var(--evx-btn, #32373c);
+    color: var(--evx-btn-text, #ffffff);
+    line-height: 1.1;
+}
+.eventvox-countdown-value {
+    font-size: 1.8em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.eventvox-countdown-unit {
+    font-size: 0.8em;
+}
+.eventvox-countdown-done {
+    font-size: 1.3em;
+    font-weight: 700;
+}
+.eventvox-countdown .eventvox-actions {
+    text-align: center;
+}
+/* Komende events, filter="ja": a search field and the choices of place and month above the list */
+.eventvox-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin: 0 0 1em;
+}
+.eventvox-filter input,
+.eventvox-filter select {
+    flex: 1 1 12em;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.4em 0.6em;
+    font: inherit;
+}
+.eventvox li[hidden],
+.eventvox-filter-none[hidden] {
+    display: none !important;
+}
+/* The page of an event: the image wide, then when and where, the description, the tickets */
+.eventvox-event-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 28em;
+    object-fit: cover;
+    border-radius: var(--evx-btn-radius, 6px);
+    margin: 0 0 1em;
+}
+.eventvox-event-facts {
+    margin: 0 0 1em;
+}
+.eventvox-event-when,
+.eventvox-event-where {
+    display: block;
+}
+.eventvox-event-when {
+    font-weight: 600;
+}
+.eventvox-event-text {
+    margin: 0 0 1.5em;
+}
+.eventvox-event .eventvox-offer-event {
+    margin-bottom: 1em;
+}
+.eventvox-event-back {
+    margin: 1.5em 0 0;
+}
+.eventvox-countdown-sale {
+    font-weight: 600;
+}

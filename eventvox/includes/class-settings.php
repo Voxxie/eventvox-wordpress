@@ -19,6 +19,8 @@ class EventVOX_Settings
         'shop_page' => 0,
         'volunteer_page' => 0,
         'pickup_page' => 0,
+        // A page of this site for each event (EventVOX_Event_Page); 0: none, the lists link to the shop
+        'event_page' => 0,
         // Uiterlijk (EventVOX_Style): theme (from the theme, own values win), custom (own values only) or off
         'style_mode' => 'theme',
         'style_accent' => '',
@@ -216,7 +218,7 @@ class EventVOX_Settings
             }
         }
 
-        foreach (['shop_page', 'volunteer_page', 'pickup_page'] as $key) {
+        foreach (['shop_page', 'volunteer_page', 'pickup_page', 'event_page'] as $key) {
             $out[$key] = absint($input[$key] ?? 0);
         }
 
@@ -318,6 +320,20 @@ class EventVOX_Settings
                         </tr>
                     <?php endforeach; ?>
                     <tr>
+                        <th scope="row"><label for="eventvox-event_page"><?php esc_html_e('Pagina per event', 'eventvox'); ?></label></th>
+                        <td>
+                            <?php wp_dropdown_pages(['name' => $name . '[event_page]', 'id' => 'eventvox-event_page', 'selected' => (int) $s['event_page'],
+                                'show_option_none' => __('— Geen: de lijsten linken naar de webshop —', 'eventvox'), 'option_none_value' => '0']); ?>
+                            <p class="description"><?php
+                                /* translators: %s: example address */
+                                printf(esc_html__('Elk event krijgt een eigen pagina op je site onder deze pagina, zoals %s: met de afbeelding, de datum, de beschrijving en de tickets, en goed vindbaar in Google. Komende events linkt er dan naartoe.', 'eventvox'),
+                                    '<code>' . esc_html(($id = (int) $s['event_page']) > 0 && get_permalink($id) ? trailingslashit(get_permalink($id)) . 'nieuwjaarsconcert/' : home_url('/agenda/nieuwjaarsconcert/')) . '</code>'); ?></p>
+                            <p class="description"><?php
+                                /* translators: %s: a shortcode */
+                                printf(esc_html__('Zet %s op die pagina waar het event moet komen (zonder event in het adres staan daar de komende events), of laat hem weg: dan toont de pagina alleen het event.', 'eventvox'), '<code>[eventvox_event]</code>'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><?php esc_html_e('Meldingen voor beheerders', 'eventvox'); ?></th>
                         <td>
                             <label><input type="checkbox" name="<?php echo esc_attr($name); ?>[admin_notices]" value="1" <?php checked(!empty($s['admin_notices'])); ?>>
@@ -348,7 +364,7 @@ class EventVOX_Settings
 
             <h2><?php esc_html_e('Gebruiken', 'eventvox'); ?></h2>
             <p><?php esc_html_e('Zet een blok (zoek op "EventVOX") of een shortcode op een pagina, of kies een widget bij Weergave > Widgets.', 'eventvox'); ?>
-                <a href="#eventvox-builder"><?php esc_html_e('Of maak hieronder de shortcode voor komende events.', 'eventvox'); ?></a></p>
+                <a href="#eventvox-builder"><?php esc_html_e('Of maak hieronder een shortcode met de shortcode-maker.', 'eventvox'); ?></a></p>
             <table class="widefat striped" style="max-width: 60rem">
                 <thead><tr><th><?php esc_html_e('Shortcode', 'eventvox'); ?></th><th><?php esc_html_e('Wat', 'eventvox'); ?></th></tr></thead>
                 <tbody>

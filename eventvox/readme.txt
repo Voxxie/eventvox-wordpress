@@ -104,6 +104,20 @@ Meldingen voor beheerders.
 == Changelog ==
 
 = Volgende versie =
+* Pagina per event: kies bij Instellingen > EventVOX een pagina (bijvoorbeeld Agenda), dan krijgt elk event daaronder
+  een eigen pagina op je site, zoals /agenda/nieuwjaarsconcert/: met de afbeelding, de datum en plaats, de beschrijving
+  en de tickets met een knop om te kopen. De titel, de link voor Google en het voorbeeld bij delen zijn die van het
+  event, en de events staan in de sitemap. Komende events linkt er dan naartoe (`eventpagina="nee"`: naar de webshop).
+  Op die pagina kan `[eventvox_event]` (of het blok EventVOX event) staan: daar komt het event, en zonder event in het
+  adres de komende events.
+* Aftellen: `[eventvox_aftellen]` (ook als blok en widget) telt af tot het eerstvolgende event, of tot een gekozen event
+  (`event="..."`, `event_naam="..."`). Met `tot="verkoop"` tot de start van de kaartverkoop; is het zover, dan staat er
+  *Nu bezig* of *De kaartverkoop is begonnen!* (eigen tekst met `klaar="..."`) en de knop. `seconden="nee"` zonder
+  seconden.
+* Komende events: `filter="ja"` (blok: Zoeken en filteren) zet een zoekveld boven de lijst, en een keuze van plaats en
+  maand. Zonder `aantal` dan 20 events.
+* Shortcode maken werkt nu voor alle shortcodes: kies bovenaan wat je wilt maken (komende events, aanbod, aftellen, de
+  knop, sponsoren, Pick-Up rondes, vrijwilliger worden of een EventVOX-pagina in je pagina).
 * Shortcode maken: bij Instellingen > EventVOX klik je de opties van komende events aan, zie je meteen een voorbeeld en
   kopieer je de shortcode.
 * Komende events: met `niet="..."` en `uitverkocht="nee"` samen kwamen er soms minder events dan gevraagd.
